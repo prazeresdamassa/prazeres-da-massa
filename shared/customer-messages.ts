@@ -1,4 +1,4 @@
-import { SHOP, describe, drinks, money, formatAddress, locationUrl, type Cart, type Customer, type OrderStatus } from './domain';
+import { SHOP, mainItems, drinks, money, formatAddress, locationUrl, type Cart, type Customer, type OrderStatus } from './domain';
 
 const updates = {
   accepted: 'confirmado.',
@@ -45,9 +45,9 @@ export function preparedStatusMessage(order: { id: number; customer: Customer; c
   const lines = [`Olá, ${name}! Seu pedido ${label} ${updates[status as keyof typeof updates]}`];
   if (status === 'accepted') {
     lines.push('', '*Resumo do pedido*');
-    for (const item of order.cart.pancakes) {
-      const product = describe(item);
-      lines.push(`${item.qty}× ${product.name}`, product.details);
+    for (const item of mainItems(order.cart)) {
+      
+      lines.push(`${item.qty}× ${item.name}`, item.details);
     }
     for (const drink of drinks) {
       const quantity = order.cart.drinks[drink.id];

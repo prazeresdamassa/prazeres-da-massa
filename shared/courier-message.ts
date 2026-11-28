@@ -1,4 +1,4 @@
-import { SHOP, describe, drinks, money, formatAddress, locationUrl, type Cart, type Customer, type OrderStatus } from './domain';
+import { SHOP, mainItems, drinks, money, formatAddress, locationUrl, type Cart, type Customer, type OrderStatus } from './domain';
 
 export const COURIER_PHONE = '5598981667883';
 export const COURIER_PHONE_LABEL = '(98) 98166-7883';
@@ -18,9 +18,9 @@ export function preparedCourierMessage(order: { id: number; status: OrderStatus;
   if (customer.reference) lines.push(`Referência: ${customer.reference}`);
   if (customer.location) lines.push(`Localização: ${locationUrl(customer.location)}`);
   lines.push('', '*Itens do pedido*');
-  for (const item of order.cart.pancakes) {
-    const product = describe(item);
-    lines.push(`${item.qty}× ${product.name}`, product.details);
+  for (const item of mainItems(order.cart)) {
+    
+    lines.push(`${item.qty}× ${item.name}`, item.details);
   }
   for (const drink of drinks) {
     const quantity = order.cart.drinks[drink.id];
