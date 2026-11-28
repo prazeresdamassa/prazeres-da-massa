@@ -4,7 +4,7 @@ import { shopStatus, validateLocation, totals, validateCart, validateOrder, what
 const cart = { pancakes: [{ filling: 'frango', dough: 'tradicional', sauce: 'tomate', extras: ['queijo'], qty: 3 }], drinks: { coca: 1, 'coca-zero': 1 } };
 export const valid: OrderInput = { cart, customer: { name: 'Cliente Teste', phone: '(98) 99999-9999', address: 'Rua de Teste', number: '10', neighborhood: 'Centro', reference: '', notes: '', payment: 'pix', privacy: true } };
 test('promoção combina sabores e usa centavos inteiros', () => {
-  assert.deepEqual(totals(cart), { count: 3, pancakeCents: 3498, drinkCents: 1299, totalCents: 4797, savings: 399 });
+  assert.deepEqual(totals(cart), { potCount: 0, potCents: 0, count: 3, pancakeCents: 3498, drinkCents: 1299, totalCents: 4797, savings: 399 });
   assert.equal(totals({ pancakes: [{ ...cart.pancakes[0], qty: 1 }, { ...cart.pancakes[0], filling: 'carne', qty: 1 }], drinks: {} }).totalCents, 2199);
 });
 test('todos os dias e limites exatos usam o horário de Chapadinha', () => {

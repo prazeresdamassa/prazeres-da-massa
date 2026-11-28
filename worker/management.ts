@@ -1,3 +1,4 @@
+import { potDetails, potName } from '../shared/pasta';
 import { describe, drinks, ValidationError } from '../shared/domain';
 import { managementPeriod, salesMetrics, type DailySales, type ProductSales, type ManagementReport } from '../shared/management';
 import { bootstrapSql } from './analytics-bootstrap';
@@ -24,6 +25,7 @@ export async function buildManagementReport(db: D1Database, period: string): Pro
   const products = items.map(item => {
     let label = item.product_key;
     if (item.kind === 'drink') label = drinks.find(d=>d.id===item.product_key)?.name ?? 'Bebida';
+    else if (item.kind === 'pot') label = potName+' — '+potDetails(JSON.parse(item.product_key));
     else {
       try { const p = describe({ ...JSON.parse(item.product_key), qty: 1 }); label = `${p.name} — ${p.details}`; }
       catch { label = 'Combinação de panqueca'; }
