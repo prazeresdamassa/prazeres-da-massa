@@ -12,7 +12,7 @@ import { DeliveryMap } from './DeliveryMap';
 import { OrderSuccess } from './OrderSuccess';
 import { StoreStatus } from './StoreStatus';
 import { PreparationTimer } from './PreparationTimer';
-import { stockIssues } from '../shared/inventory';
+import { categories, stockIssues } from '../shared/inventory';
 import { readNewOrders, includeNewOrders } from '../shared/order-refresh';
 import { preparedStatusMessage } from '../shared/customer-messages';
 import { preparedCourierMessage, COURIER_PHONE_LABEL } from '../shared/courier-message';
@@ -73,7 +73,7 @@ function App() {
   const [cart, setCart] = useState<Cart>(readCart);
   const [addedItem, setAddedItem] = useState<string | null>(null);
   const [drinkQuantities, setDrinkQuantities] = useState<Record<string, number>>({});
-  const [category, setCategory] = useState<'panquecas' | 'massas' | 'bebidas'>('panquecas');
+  const [preferredCategory, setCategory] = useState<'panquecas' | 'massas' | 'bebidas'>('massas');
   const [filling, setFilling] = useState('frango'); const [dough, setDough] = useState('tradicional'); const [sauce, setSauce] = useState('tomate');
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]); const [qty, setQty] = useState(1);
   const [toast, setToast] = useState(''); const [error, setError] = useState(''); const [storageWarning, setStorageWarning] = useState(false);
@@ -97,6 +97,9 @@ function App() {
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 3500); return () => clearTimeout(timer); }, [toast]);
   const unavailable=status?.unavailable??[];
   const blocked=(kind:string,id:string)=>unavailable.includes(`${kind}:${id}`);
+  const availableCategories=categories.filter(c=>!blocked('category',c.id));
+  const defaultCategory=availableCategories.find(c=>c.id==='massas') ?? availableCategories[0];
+  const category=availableCategories.find(c=>c.id===preferredCategory)?.id ?? defaultCategory?.id;
   const cartUnavailable=stockIssues(cart,unavailable);
   const draftUnavailable=stockIssues({pancakes:[{filling,dough,sauce,extras:selectedExtras,qty}],drinks:{}},unavailable);
   useEffect(()=>{
@@ -154,10 +157,10 @@ function App() {
     finally { setBusy(false); sending.current = false; }
   }
   return <>
-    <a className="skip" href="#categorias" onClick={() => setCategory('panquecas')}>Ir para o cardápio</a>
+    <a className="skip" href="#categorias" onClick={() => setCategory(defaultCategory?.id ?? 'massas')}>Ir para o cardápio</a>
     <div className="top-strip"><span><MapPin size={13}/> Chapadinha, MA</span><span>Da nossa cozinha, com carinho <Heart size={12}/></span></div>
     <header className="site-header"><a href="/" className="wordmark"><img className="header-logo" src="/logo-nova.png" alt="Logo Prazeres da Massa" width="72" height="72"/><span>Prazeres <i>da Massa</i></span></a>
-      <nav aria-label="Navegação principal"><a href="#categorias" onClick={() => setCategory('panquecas')}>Cardápio</a><button onClick={() => setInfo('hours')}>Horários</button><a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noopener noreferrer">Fale com a gente <MessageCircle size={15}/></a></nav>
+      <nav aria-label="Navegação principal"><a href="#categorias" onClick={() => setCategory(defaultCategory?.id ?? 'massas')}>Cardápio</a><button onClick={() => setInfo('hours')}>Horários</button><a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noopener noreferrer">Fale com a gente <MessageCircle size={15}/></a></nav>
       <a className="bag-link" href="#pedido" aria-label={`Seu pedido, ${units} itens`}><ShoppingBag size={19}/><span>{units}</span></a>
     </header>
     <main>
@@ -165,7 +168,7 @@ function App() {
       <section className="hero">
         <div className="hero-copy"><div className="eyebrow"><span/> Massas Artesanais</div><h1>Seu sabor.<br/>Suas escolhas. <br/><em>Seu pedido.</em></h1>
           <p>Na Prazeres da Massa, o pedido tem o seu toque. Explore o cardápio, escolha sua massa preferida e combine recheios, molhos e adicionais para criar uma combinação do seu jeito.</p>
-          <a href="#categorias" onClick={() => setCategory('panquecas')} className="primary hero-cta">Monte seu pedido! <ArrowRight size={18}/></a>
+          <a href="#categorias" onClick={() => setCategory(defaultCategory?.id ?? 'massas')} className="primary hero-cta">Monte seu pedido! <ArrowRight size={18}/></a>
           <div className="hero-foot"><span><Truck size={17}/> Entrega grátis*</span><span><Heart size={16}/> Feita com carinho</span></div>
         </div>
         <div className="hero-art"><img src="/logo-nova.png" alt="Prazeres da Massa — Massas Artesanais" fetchPriority="high" width="1254" height="1254"/></div>
@@ -173,7 +176,7 @@ function App() {
       <div className="service-bar"><button onClick={() => setInfo('hours')}>Ver horários <ChevronRight size={15}/></button><div className="service-delivery"><Truck size={18}/><span>Entrega grátis em Chapadinha*</span></div></div>
       <div className="menu-layout">
         <div className="menu-main">
-          <nav className="category-menu" aria-label="Categorias do cardápio" id="categorias" tabIndex={-1}>{(['panquecas', 'massas', 'bebidas'] as const).map(id => <button key={id} type="button" aria-pressed={category === id} aria-controls={`categoria-${id}`} className={category === id ? 'active' : ''} onClick={() => setCategory(id)}>{id === 'panquecas' ? 'Panquecas' : id === 'massas' ? 'Massas' : 'Bebidas'}</button>)}</nav>
+          <nav className="category-menu" aria-label="Categorias do cardápio" id="categorias" tabIndex={-1}>{categories.map(({id,name}) => <button disabled={blocked('category',id)} key={id} type="button" aria-pressed={category === id} aria-controls={`categoria-${id}`} className={category === id ? 'active' : ''} onClick={() => setCategory(id)}>{name}{blocked('category',id) && <small>Não disponível hoje</small>}</button>)}</nav>{!category && <p className="stock-cart-warning">Nenhuma categoria disponível hoje.</p>}
           <div id="categoria-panquecas" hidden={category !== 'panquecas'}><section id="montar" className="builder">
             <div className="section-intro"><span className="overline">DO SEU JEITINHO</span><h2>Uma panqueca, mil possibilidades.</h2><p>Escolha seus favoritos. A gente capricha no resto.</p></div>
             <fieldset><legend><span className="step">01</span> Comece pelo recheio <span className="required">Escolha 1</span></legend><div className="choices fillings">{fillings.map(f => <label key={f.id} className={`choice ${filling === f.id ? 'selected' : ''} ${blocked('filling',f.id)?'stock-unavailable':''}`}><input type="radio" name="filling" disabled={blocked('filling',f.id)} value={f.id} checked={filling === f.id} onChange={() => setFilling(f.id)}/><span className={`flavor-art ${f.id}`} aria-hidden="true">{f.icon}</span><span className="choice-text"><strong>{f.name}</strong><small>{f.description}</small>{blocked('filling',f.id)&&<span className="sold-out-badge">Esgotado</span>}</span><span className="radio-mark">{filling === f.id && <Check size={12}/>}</span></label>)}</div></fieldset>
@@ -192,7 +195,7 @@ function App() {
         </div>
         <aside className="order-panel" id="pedido" tabIndex={-1}><div className="cart-title"><h2><ShoppingBag size={21}/> Seu pedido</h2><span>{units} {units === 1 ? 'item' : 'itens'}</span></div><p className="cart-subtitle">Um jantar gostoso começa por aqui.</p>
           {storageWarning && <p className="warning">Seu navegador não permitiu salvar o carrinho. Mantenha esta página aberta.</p>}
-          {!units ? <div className="empty-cart"><span><ShoppingBag size={34} strokeWidth={1.2}/></span><strong>Que tal começar com uma panqueca?</strong><p>Monte sua combinação favorita e adicione ao pedido.</p><a href="#categorias" onClick={() => setCategory('panquecas')}>Explorar o cardápio <ArrowDown size={14}/></a></div> : <div className="cart-items">{cart.pancakes.map((p, i) => <div className="cart-item" key={`${i}-${p.filling}-${p.dough}`}><div className="item-number">{p.qty}×</div><div className="cart-item-copy"><strong>{describe(p).name}</strong><p>{describe(p).details}</p><div className="item-controls"><Counter value={p.qty} min={1} max={99 - total.count + p.qty} label={`quantidade de ${describe(p).name}, ${describe(p).details}`} onChange={qty => setCart(c => ({ ...c, pancakes: c.pancakes.map((p, j) => j === i ? { ...p, qty } : p) }))}/><button className="remove" aria-label={`Remover ${describe(p).name}, ${describe(p).details}`} onClick={() => setCart(c => ({ ...c, pancakes: c.pancakes.filter((_, j) => j !== i) }))}><Trash2 size={15}/></button></div></div></div>)}{cart.pots?.map((p,i)=><div className="cart-item" key={'pot-'+i}><div className="item-number">{p.qty}×</div><div className="cart-item-copy"><strong>{potName}</strong><p>{potDetails(p)}</p><b>{money(p.qty*potPrice)}</b><div className="item-controls"><Counter value={p.qty} min={1} max={99-total.potCount+p.qty} label={'quantidade de '+potDetails(p)} onChange={qty=>setCart(c=>({...c,pots:c.pots?.map((pot,j)=>j===i?{...pot,qty}:pot)}))}/><button className="remove" aria-label={'Remover '+potDetails(p)} onClick={()=>setCart(c=>({...c,pots:c.pots?.filter((_,j)=>j!==i)}))}><Trash2 size={16}/></button></div></div></div>)}{drinks.filter(d => cart.drinks[d.id]).map(d => <div className="cart-drink" key={d.id}><span>{d.name}</span><strong>{money(cart.drinks[d.id] * d.cents)}</strong><Counter value={cart.drinks[d.id]} label={`quantidade de ${d.name} no carrinho`} onChange={n => setCart(c => ({ ...c, drinks: { ...c.drinks, [d.id]: n } }))}/><button type="button" className="remove" aria-label={`Remover ${d.name} do carrinho`} onClick={() => setCart(c => { const remaining = { ...c.drinks }; delete remaining[d.id]; return { ...c, drinks: remaining }; })}><Trash2 size={18}/></button></div>)}</div>}
+          {!units ? <div className="empty-cart"><span><ShoppingBag size={34} strokeWidth={1.2}/></span><strong>O que você vai pedir hoje?</strong><p>Monte sua combinação favorita e adicione ao pedido.</p><a href="#categorias" onClick={() => setCategory(defaultCategory?.id ?? 'massas')}>Explorar o cardápio <ArrowDown size={14}/></a></div> : <div className="cart-items">{cart.pancakes.map((p, i) => <div className="cart-item" key={`${i}-${p.filling}-${p.dough}`}><div className="item-number">{p.qty}×</div><div className="cart-item-copy"><strong>{describe(p).name}</strong><p>{describe(p).details}</p><div className="item-controls"><Counter value={p.qty} min={1} max={99 - total.count + p.qty} label={`quantidade de ${describe(p).name}, ${describe(p).details}`} onChange={qty => setCart(c => ({ ...c, pancakes: c.pancakes.map((p, j) => j === i ? { ...p, qty } : p) }))}/><button className="remove" aria-label={`Remover ${describe(p).name}, ${describe(p).details}`} onClick={() => setCart(c => ({ ...c, pancakes: c.pancakes.filter((_, j) => j !== i) }))}><Trash2 size={15}/></button></div></div></div>)}{cart.pots?.map((p,i)=><div className="cart-item" key={'pot-'+i}><div className="item-number">{p.qty}×</div><div className="cart-item-copy"><strong>{potName}</strong><p>{potDetails(p)}</p><b>{money(p.qty*potPrice)}</b><div className="item-controls"><Counter value={p.qty} min={1} max={99-total.potCount+p.qty} label={'quantidade de '+potDetails(p)} onChange={qty=>setCart(c=>({...c,pots:c.pots?.map((pot,j)=>j===i?{...pot,qty}:pot)}))}/><button className="remove" aria-label={'Remover '+potDetails(p)} onClick={()=>setCart(c=>({...c,pots:c.pots?.filter((_,j)=>j!==i)}))}><Trash2 size={16}/></button></div></div></div>)}{drinks.filter(d => cart.drinks[d.id]).map(d => <div className="cart-drink" key={d.id}><span>{d.name}</span><strong>{money(cart.drinks[d.id] * d.cents)}</strong><Counter value={cart.drinks[d.id]} label={`quantidade de ${d.name} no carrinho`} onChange={n => setCart(c => ({ ...c, drinks: { ...c.drinks, [d.id]: n } }))}/><button type="button" className="remove" aria-label={`Remover ${d.name} do carrinho`} onClick={() => setCart(c => { const remaining = { ...c.drinks }; delete remaining[d.id]; return { ...c, drinks: remaining }; })}><Trash2 size={18}/></button></div>)}</div>}
           <div className="cart-promo"><span>🥞</span><div><strong>Melhor em dupla</strong><p>2 panquecas por <b>R$ 21,99</b></p></div><span className="promo-tag">PROMO</span></div>
           {cartUnavailable.length>0&&<p className="stock-cart-warning" role="alert">Itens esgotados no carrinho: <strong>{cartUnavailable.map(p=>p.name).join(', ')}</strong>. Remova os itens afetados e escolha outras opções.</p>}
           <div className="cart-totals"><div><span>Panquecas</span><span>{money(total.pancakeCents)}</span></div>{total.potCount>0 && <div><span>Macarrão no pote</span><span>{money(total.potCents)}</span></div>}{total.drinkCents > 0 && <div><span>Bebidas</span><span>{money(total.drinkCents)}</span></div>}<div><span>Entrega*</span><span className="green">Grátis</span></div>{total.savings > 0 && <div className="savings"><CheckCircle2 size={14}/><span>Você economizou {money(total.savings)}</span></div>}<div className="grand-total"><strong>Total</strong><strong aria-live="polite">{money(total.totalCents)}</strong></div></div>
