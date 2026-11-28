@@ -220,7 +220,9 @@ Titular: ${SHOP.pixOwner}` : "",
 __name(whatsappMessage, "whatsappMessage");
 
 // shared/inventory.ts
+var categories = [{ id: "panquecas", name: "Panquecas" }, { id: "massas", name: "Massas" }, { id: "bebidas", name: "Bebidas" }];
 var stockCatalog = [
+  ...categories.map((c) => ({ key: "category:" + c.id, name: c.name, group: "Categorias do card\xE1pio" })),
   ...fillings.map((p) => ({ key: `filling:${p.id}`, name: p.name, group: "Recheios" })),
   ...doughs.map((p) => ({ key: `dough:${p.id}`, name: p.name, group: "Massas de panqueca" })),
   ...sauces.filter((p) => p.id !== "sem").map((p) => ({ key: `sauce:${p.id}`, name: p.name, group: "Molhos" })),
@@ -232,7 +234,11 @@ var stockCatalog = [
   ...drinks.map((p) => ({ key: `drink:${p.id}`, name: p.name, group: "Bebidas" }))
 ];
 function cartStockKeys(cart) {
-  return [...new Set(cart.pancakes.flatMap((p) => [`filling:${p.filling}`, `dough:${p.dough}`, ...p.sauce === "sem" ? [] : [`sauce:${p.sauce}`], ...p.extras.map((id) => `extra:${id}`)]).concat((cart.pots ?? []).flatMap(potStockKeys)).concat(Object.entries(cart.drinks).filter(([, qty]) => qty > 0).map(([id]) => `drink:${id}`)))];
+  const keys = [];
+  if (cart.pancakes.length) keys.push("category:panquecas");
+  if (cart.pots?.length) keys.push("category:massas");
+  if (Object.values(cart.drinks).some((q) => q > 0)) keys.push("category:bebidas");
+  return [...keys, ...new Set(cart.pancakes.flatMap((p) => [`filling:${p.filling}`, `dough:${p.dough}`, ...p.sauce === "sem" ? [] : [`sauce:${p.sauce}`], ...p.extras.map((id) => `extra:${id}`)]).concat((cart.pots ?? []).flatMap(potStockKeys)).concat(Object.entries(cart.drinks).filter(([, qty]) => qty > 0).map(([id]) => `drink:${id}`)))];
 }
 __name(cartStockKeys, "cartStockKeys");
 function stockIssues(cart, unavailable) {
