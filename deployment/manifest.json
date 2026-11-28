@@ -4,13 +4,13 @@
     "size": 4699,
     "mime": "text/css"
   },
-  "/assets/ManagementPanel-CjgcUMh4.js": {
-    "hash": "0c28b31152de8e37ca11e954639d3a73",
-    "size": 15056,
+  "/assets/ManagementPanel-D-bkrPIh.js": {
+    "hash": "3c3b0412cc3ba162442a3f4c412e8db9",
+    "size": 15075,
     "mime": "text/javascript"
   },
-  "/assets/StockPanel-BapBy_KM.js": {
-    "hash": "d42745bbb9afb404b5a23709a43a7318",
+  "/assets/StockPanel-BnwEWXjV.js": {
+    "hash": "917063c8454b452e96ab426b0a7f9513",
     "size": 3916,
     "mime": "text/javascript"
   },
@@ -19,14 +19,14 @@
     "size": 929389,
     "mime": "text/javascript"
   },
-  "/assets/index-Dn6XSioA.css": {
-    "hash": "2ccf331c2d1601bb4d8ff1f14fc60c20",
-    "size": 65436,
+  "/assets/index-C3TPcT3W.css": {
+    "hash": "b645400b29d89548d2c2b6a1b9bc1d90",
+    "size": 66176,
     "mime": "text/css"
   },
-  "/assets/index-GlD8VqRi.js": {
-    "hash": "5137ec712255618f73357288a5415596",
-    "size": 294347,
+  "/assets/index-yXG4Djag.js": {
+    "hash": "26b97b3b8b41cac776e19192dbeb9b3e",
+    "size": 298317,
     "mime": "text/javascript"
   },
   "/assets/leaflet-src-DJ4Q_oD4.js": {
@@ -34,13 +34,13 @@
     "size": 148613,
     "mime": "text/javascript"
   },
-  "/assets/management-excel-nUnTKUVB.js": {
-    "hash": "172b81a9ebcf43141e1653f661efd8b9",
-    "size": 3385,
+  "/assets/management-excel-BDWgiJyU.js": {
+    "hash": "cd96d04307990aad0358be5199e44587",
+    "size": 3420,
     "mime": "text/javascript"
   },
-  "/assets/refresh-cw-lrwxfG9A.js": {
-    "hash": "a4557e040fbefed8251b98b102bbcf13",
+  "/assets/refresh-cw-BrYoTaXq.js": {
+    "hash": "f8d270e22df5bb18c03a570732ad1229",
     "size": 350,
     "mime": "text/javascript"
   },
@@ -130,7 +130,7 @@
     "mime": "text/css"
   },
   "/index.html": {
-    "hash": "72ff3ec2a15aca699a3db07711a8fa22",
+    "hash": "76b7df22bfa06663ad8297e6590cf7ec",
     "size": 832,
     "mime": "text/html"
   },
@@ -138,6 +138,76 @@
     "hash": "c0b7ce1d33b4d93a83a1a0b683654142",
     "size": 1732752,
     "mime": "image/png"
+  },
+  "/massas/alho.webp": {
+    "hash": "0f93dcb96d850c06ea2b78c9e2c3665e",
+    "size": 10012,
+    "mime": "image/webp"
+  },
+  "/massas/branco.webp": {
+    "hash": "d48b2488d7856a7a77ba0d02eacac3fa",
+    "size": 2506,
+    "mime": "image/webp"
+  },
+  "/massas/calabresa.webp": {
+    "hash": "c7cac96ba5d13b434f3f7119ebab456f",
+    "size": 10604,
+    "mime": "image/webp"
+  },
+  "/massas/carne.webp": {
+    "hash": "20dea5ab0b258b373017df0615cb333e",
+    "size": 13004,
+    "mime": "image/webp"
+  },
+  "/massas/cheiro-verde.webp": {
+    "hash": "3070536895dd425361ad8da8645d4ee9",
+    "size": 9636,
+    "mime": "image/webp"
+  },
+  "/massas/espaguete.webp": {
+    "hash": "943dae6f3ad9d49d2b15b482310e22de",
+    "size": 7480,
+    "mime": "image/webp"
+  },
+  "/massas/frango.webp": {
+    "hash": "cdd41b555ffde28212126fa02df3bd6a",
+    "size": 9692,
+    "mime": "image/webp"
+  },
+  "/massas/milho.webp": {
+    "hash": "67e66427fafeae272015b63cd827c76d",
+    "size": 5950,
+    "mime": "image/webp"
+  },
+  "/massas/mussarela.webp": {
+    "hash": "200771f7c461fb58a9ffaacf52f2e999",
+    "size": 5256,
+    "mime": "image/webp"
+  },
+  "/massas/oregano.webp": {
+    "hash": "3d2304913a19a911c26a7216670f0822",
+    "size": 11538,
+    "mime": "image/webp"
+  },
+  "/massas/parafuso.webp": {
+    "hash": "9d93526f90c7ff63ae92446c032e8ecf",
+    "size": 6936,
+    "mime": "image/webp"
+  },
+  "/massas/penne.webp": {
+    "hash": "9f268a9dad17cf5e312356ebd4597bb1",
+    "size": 5726,
+    "mime": "image/webp"
+  },
+  "/massas/pimenta.webp": {
+    "hash": "d459d91ec0a6553d015f1b5496949061",
+    "size": 10894,
+    "mime": "image/webp"
+  },
+  "/massas/vermelho.webp": {
+    "hash": "ba74e146febd70e2114b7a3ae5e0d72e",
+    "size": 7530,
+    "mime": "image/webp"
   },
   "/robots.txt": {
     "hash": "ed7dfbf893923182b55ca848b428fe30",

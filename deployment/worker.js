@@ -1,6 +1,32 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
+// shared/pasta.ts
+var potName = "Macarr\xE3o no pote \xB7 500 ml";
+var potPrice = 2399;
+var pastaShapes = [{ id: "espaguete", name: "Espaguete" }, { id: "parafuso", name: "Parafuso" }, { id: "penne", name: "Penne" }];
+var pastaSauces = [{ id: "vermelho", name: "Vermelho" }, { id: "branco", name: "Branco" }];
+var ingredients = [
+  { id: "carne", name: "Carne mo\xEDda" },
+  { id: "frango", name: "Frango desfiado" },
+  { id: "cheiro-verde", name: "Cheiro-verde" },
+  { id: "milho", name: "Milho verde" },
+  { id: "oregano", name: "Or\xE9gano" },
+  { id: "mussarela", name: "Mussarela" },
+  { id: "pimenta", name: "Pimenta calabresa" },
+  { id: "alho", name: "Alho frito" },
+  { id: "calabresa", name: "Lingui\xE7a calabresa" }
+];
+function potDetails(p) {
+  const name = /* @__PURE__ */ __name((list, id) => list.find((item) => item.id === id)?.name ?? id, "name");
+  return [name(pastaShapes, p.shape), "Molho " + name(pastaSauces, p.sauce).toLowerCase(), ...p.ingredients.map((id) => name(ingredients, id))].join(" \xB7 ");
+}
+__name(potDetails, "potDetails");
+function potStockKeys(p) {
+  return ["pot:500ml", "shape:" + p.shape, "pasta-sauce:" + p.sauce, ...p.ingredients.map((id) => "ingredient:" + id)];
+}
+__name(potStockKeys, "potStockKeys");
+
 // shared/domain.ts
 var SHOP = {
   name: "Prazeres da Massa",
@@ -82,7 +108,17 @@ function validateCart(value) {
   const quantities = record(v.drinks);
   const result = {};
   for (const [key, qty] of Object.entries(quantities)) result[option(key, drinks)] = quantity(qty);
-  return { pancakes, drinks: result };
+  const rawPots = v.pots === void 0 ? [] : v.pots;
+  if (!Array.isArray(rawPots) || rawPots.length > 30) throw new ValidationError("Limite de 30 combina\xE7\xF5es de macarr\xE3o.");
+  const pots = rawPots.map((raw) => {
+    const p = record(raw);
+    if (!Array.isArray(p.ingredients) || p.ingredients.length > ingredients.length) throw new ValidationError("Ingredientes inv\xE1lidos.");
+    const ids = p.ingredients.map((id) => option(id, ingredients)).sort();
+    if (new Set(ids).size !== ids.length) throw new ValidationError("Ingredientes repetidos.");
+    return { shape: option(p.shape, pastaShapes), sauce: option(p.sauce, pastaSauces), ingredients: ids, qty: quantity(p.qty, 1) };
+  });
+  if (pots.reduce((sum, p) => sum + p.qty, 0) > 99) throw new ValidationError("Limite de 99 potes por pedido.");
+  return { pancakes, drinks: result, ...pots.length ? { pots } : {} };
 }
 __name(validateCart, "validateCart");
 function validateLocation(value) {
@@ -100,7 +136,7 @@ function validateOrder(value) {
   const v = record(value);
   const cart = validateCart(v.cart);
   const c = record(v.customer);
-  if (!cart.pancakes.length) throw new ValidationError("Adicione pelo menos uma panqueca.");
+  if (!cart.pancakes.length && !cart.pots?.length) throw new ValidationError("Adicione pelo menos uma panqueca ou um pote de macarr\xE3o.");
   const phone = text(c.phone, "o WhatsApp", 10, 22).replace(/\D/g, "");
   if (!/^\d{10,11}$/.test(phone)) throw new ValidationError("Informe seu WhatsApp com DDD (10 ou 11 d\xEDgitos).");
   if (c.payment !== "pix" && c.payment !== "card") throw new ValidationError("Escolha a forma de pagamento.");
@@ -122,7 +158,9 @@ function totals(cart) {
   const count = cart.pancakes.reduce((n, p) => n + p.qty, 0);
   const pancakeCents = Math.floor(count / 2) * prices.pair + count % 2 * prices.single;
   const drinkCents = drinks.reduce((n, d) => n + (cart.drinks[d.id] ?? 0) * d.cents, 0);
-  return { count, pancakeCents, drinkCents, totalCents: pancakeCents + drinkCents, savings: count * prices.single - pancakeCents };
+  const potCount = (cart.pots ?? []).reduce((sum, p) => sum + p.qty, 0);
+  const potCents = potCount * potPrice;
+  return { potCount, potCents, count, pancakeCents, drinkCents, totalCents: pancakeCents + potCents + drinkCents, savings: count * prices.single - pancakeCents };
 }
 __name(totals, "totals");
 function describe(p) {
@@ -136,6 +174,13 @@ function describe(p) {
   };
 }
 __name(describe, "describe");
+function mainItems(cart) {
+  return [
+    ...cart.pancakes.map((p) => ({ ...describe(p), qty: p.qty })),
+    ...(cart.pots ?? []).map((p) => ({ name: potName, details: potDetails(p), qty: p.qty }))
+  ];
+}
+__name(mainItems, "mainItems");
 function formatAddress(customer) {
   return customer.number ? `${customer.address}, ${customer.number}` : customer.address;
 }
@@ -158,8 +203,8 @@ function whatsappMessage(id, order, createdAt, savedTotalCents = totals(order.ca
     c.reference ? `Refer\xEAncia: ${c.reference}` : "",
     "",
     "*Seu pedido*",
-    ...order.cart.pancakes.map((p) => `${p.qty}\xD7 ${describe(p).name}
-${describe(p).details}`),
+    ...mainItems(order.cart).map((p) => `${p.qty}\xD7 ${p.name}
+${p.details}`),
     ...drinks.filter((d) => order.cart.drinks[d.id]).map((d) => `${order.cart.drinks[d.id]}\xD7 ${d.name}`),
     "",
     `Total: ${money(savedTotalCents)}`,
@@ -180,10 +225,14 @@ var stockCatalog = [
   ...doughs.map((p) => ({ key: `dough:${p.id}`, name: p.name, group: "Massas de panqueca" })),
   ...sauces.filter((p) => p.id !== "sem").map((p) => ({ key: `sauce:${p.id}`, name: p.name, group: "Molhos" })),
   ...extras.map((p) => ({ key: `extra:${p.id}`, name: p.name, group: "Adicionais" })),
+  { key: "pot:500ml", name: potName, group: "Macarr\xE3o no pote" },
+  ...pastaShapes.map((p) => ({ key: "shape:" + p.id, name: p.name, group: "Tipos de macarr\xE3o" })),
+  ...pastaSauces.map((p) => ({ key: "pasta-sauce:" + p.id, name: p.name, group: "Molhos do macarr\xE3o" })),
+  ...ingredients.map((p) => ({ key: "ingredient:" + p.id, name: p.name, group: "Ingredientes do macarr\xE3o" })),
   ...drinks.map((p) => ({ key: `drink:${p.id}`, name: p.name, group: "Bebidas" }))
 ];
 function cartStockKeys(cart) {
-  return [...new Set(cart.pancakes.flatMap((p) => [`filling:${p.filling}`, `dough:${p.dough}`, ...p.sauce === "sem" ? [] : [`sauce:${p.sauce}`], ...p.extras.map((id) => `extra:${id}`)]).concat(Object.entries(cart.drinks).filter(([, qty]) => qty > 0).map(([id]) => `drink:${id}`)))];
+  return [...new Set(cart.pancakes.flatMap((p) => [`filling:${p.filling}`, `dough:${p.dough}`, ...p.sauce === "sem" ? [] : [`sauce:${p.sauce}`], ...p.extras.map((id) => `extra:${id}`)]).concat((cart.pots ?? []).flatMap(potStockKeys)).concat(Object.entries(cart.drinks).filter(([, qty]) => qty > 0).map(([id]) => `drink:${id}`)))];
 }
 __name(cartStockKeys, "cartStockKeys");
 function stockIssues(cart, unavailable) {
@@ -265,6 +314,7 @@ var bootstrapSql = [
   "INSERT INTO sales_daily(day, received, pending, accepted, preparing, dispatched, completed, cancelled, revenue_cents, drink_completed, pix_completed, card_completed) SELECT date(o.created_at, '-3 hours'), SUM(1), SUM((o.status = 'pending')), SUM((o.status = 'accepted')), SUM((o.status = 'preparing')), SUM((o.status = 'dispatched')), SUM((o.status = 'completed')), SUM((o.status = 'cancelled')), SUM(CASE WHEN o.status = 'completed' THEN o.total_cents ELSE 0 END), SUM((o.status = 'completed' AND EXISTS (SELECT 1 FROM json_each(o.items_json, '$.drinks') WHERE CAST(value AS INTEGER) > 0))), SUM((o.status = 'completed' AND json_extract(o.customer_json, '$.payment') = 'pix')), SUM((o.status = 'completed' AND json_extract(o.customer_json, '$.payment') = 'card')) FROM orders o WHERE (SELECT initialized FROM analytics_meta WHERE id = 1) = 0 GROUP BY date(o.created_at, '-3 hours')",
   "INSERT INTO sales_products_daily(day,kind,product_key,quantity) SELECT date(o.created_at, '-3 hours'), 'pancake', json_object('filling', json_extract(p.value, '$.filling'), 'dough', json_extract(p.value, '$.dough'), 'sauce', json_extract(p.value, '$.sauce'), 'extras', json(COALESCE(json_extract(p.value, '$.extras'), '[]'))), SUM(CAST(json_extract(p.value,'$.qty') AS INTEGER)) FROM orders o, json_each(o.items_json,'$.pancakes') p WHERE o.status = 'completed' AND (SELECT initialized FROM analytics_meta WHERE id = 1) = 0 GROUP BY 1,2,3",
   "INSERT INTO sales_products_daily(day,kind,product_key,quantity) SELECT date(o.created_at, '-3 hours'), 'drink', p.key, SUM(CAST(p.value AS INTEGER)) FROM orders o,json_each(o.items_json,'$.drinks') p WHERE o.status = 'completed' AND CAST(p.value AS INTEGER)>0 AND (SELECT initialized FROM analytics_meta WHERE id = 1) = 0 GROUP BY 1,2,3",
+  "INSERT INTO sales_products_daily(day,kind,product_key,quantity) SELECT date(o.created_at,'-3 hours'), 'pot',json_remove(p.value,'$.qty'),SUM(CAST(json_extract(p.value,'$.qty') AS INTEGER)) FROM orders o,json_each(o.items_json,'$.pots') p WHERE o.status='completed' AND (SELECT initialized FROM analytics_meta WHERE id=1)=0 GROUP BY 1,2,3",
   "INSERT INTO sales_hourly(day,hour,received) SELECT date(o.created_at, '-3 hours'), CAST(strftime('%H',o.created_at,'-3 hours') AS INTEGER), COUNT(*) FROM orders o WHERE (SELECT initialized FROM analytics_meta WHERE id = 1) = 0 GROUP BY 1,2",
   "UPDATE analytics_meta SET coverage_from = COALESCE((SELECT MIN(date(o.created_at, '-3 hours')) FROM orders o), date('now','-3 hours')), initialized = 1 WHERE id = 1 AND (SELECT initialized FROM analytics_meta WHERE id = 1) = 0"
 ];
@@ -291,6 +341,7 @@ async function buildManagementReport(db, period) {
   const products = items.map((item) => {
     let label = item.product_key;
     if (item.kind === "drink") label = drinks.find((d) => d.id === item.product_key)?.name ?? "Bebida";
+    else if (item.kind === "pot") label = potName + " \u2014 " + potDetails(JSON.parse(item.product_key));
     else {
       try {
         const p = describe({ ...JSON.parse(item.product_key), qty: 1 });
