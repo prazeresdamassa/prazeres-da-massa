@@ -1,3 +1,4 @@
+import { pastaShapes, pastaSauces, ingredients, potDetails, potName, potPrice, type Pot } from './pasta';
 export const SHOP = {
   name: 'Prazeres da Massa', whatsapp: '5598981997360',
   pix: '98982878794', pixOwner: 'Romilly Sousa Prazeres',
@@ -34,7 +35,7 @@ export const statusLabels = {
 } as const;
 export type OrderStatus = keyof typeof statusLabels;
 export type Pancake = { filling: string; dough: string; sauce: string; extras: string[]; qty: number };
-export type Cart = { pancakes: Pancake[]; drinks: Record<string, number> };
+export type Cart = { pots?: Pot[]; pancakes: Pancake[]; drinks: Record<string, number> };
 export type DeliveryLocation = { latitude: number; longitude: number };
 export type Customer = { location?: DeliveryLocation; name: string; phone: string; address: string; number?: string; neighborhood: string; reference: string; notes: string; payment: 'pix' | 'card'; privacy?: boolean };
 export type OrderInput = { cart: Cart; customer: Customer };
@@ -83,7 +84,17 @@ export function validateCart(value: unknown): Cart {
   const quantities = record(v.drinks);
   const result: Record<string, number> = {};
   for (const [key, qty] of Object.entries(quantities)) result[option(key, drinks)] = quantity(qty);
-  return { pancakes, drinks: result };
+  const rawPots = v.pots === undefined ? [] : v.pots;
+  if (!Array.isArray(rawPots) || rawPots.length > 30) throw new ValidationError('Limite de 30 combinações de macarrão.');
+  const pots = rawPots.map(raw => {
+    const p = record(raw);
+    if (!Array.isArray(p.ingredients) || p.ingredients.length > ingredients.length) throw new ValidationError('Ingredientes inválidos.');
+    const ids = p.ingredients.map(id => option(id, ingredients)).sort();
+    if (new Set(ids).size !== ids.length) throw new ValidationError('Ingredientes repetidos.');
+    return { shape:option(p.shape,pastaShapes), sauce:option(p.sauce,pastaSauces), ingredients:ids, qty:quantity(p.qty,1) };
+  });
+  if (pots.reduce((sum,p)=>sum+p.qty,0)>99) throw new ValidationError('Limite de 99 potes por pedido.');
+  return { pancakes, drinks: result, ...(pots.length ? {pots} : {}) };
 }
 export function validateLocation(value: unknown): DeliveryLocation | undefined {
   if (value === undefined || value === null) return undefined;
@@ -96,7 +107,7 @@ export function locationUrl(location: DeliveryLocation) {
 }
 export function validateOrder(value: unknown): OrderInput {
   const v = record(value); const cart = validateCart(v.cart); const c = record(v.customer);
-  if (!cart.pancakes.length) throw new ValidationError('Adicione pelo menos uma panqueca.');
+  if (!cart.pancakes.length && !cart.pots?.length) throw new ValidationError('Adicione pelo menos uma panqueca ou um pote de macarrão.');
   const phone = text(c.phone, 'o WhatsApp', 10, 22).replace(/\D/g, '');
   if (!/^\d{10,11}$/.test(phone)) throw new ValidationError('Informe seu WhatsApp com DDD (10 ou 11 dígitos).');
   if (c.payment !== 'pix' && c.payment !== 'card') throw new ValidationError('Escolha a forma de pagamento.');
@@ -109,12 +120,18 @@ export function totals(cart: Cart) {
   const count = cart.pancakes.reduce((n, p) => n + p.qty, 0);
   const pancakeCents = Math.floor(count / 2) * prices.pair + count % 2 * prices.single;
   const drinkCents = drinks.reduce((n, d) => n + (cart.drinks[d.id] ?? 0) * d.cents, 0);
-  return { count, pancakeCents, drinkCents, totalCents: pancakeCents + drinkCents, savings: count * prices.single - pancakeCents };
+  const potCount = (cart.pots ?? []).reduce((sum,p)=>sum+p.qty,0);
+  const potCents = potCount * potPrice;
+  return { potCount, potCents, count, pancakeCents, drinkCents, totalCents: pancakeCents + potCents + drinkCents, savings: count * prices.single - pancakeCents };
 }
 export function describe(p: Pancake) {
   return { name: fillings.find(x => x.id === p.filling)!.name,
     details: [(doughs.find(x => x.id === p.dough)?.name ?? (p.dough === 'vermelha' ? 'Vermelha (beterraba — item descontinuado)' : p.dough)), sauces.find(x => x.id === p.sauce)!.name,
       ...p.extras.map(id => extras.find(x => x.id === id)!.name)].join(' · ') };
+}
+export function mainItems(cart:Cart) {
+  return [...cart.pancakes.map(p=>({...describe(p),qty:p.qty})),
+    ...(cart.pots ?? []).map(p=>({name:potName,details:potDetails(p),qty:p.qty}))];
 }
 export function formatAddress(customer: Pick<Customer, 'address' | 'number'>) {
   return customer.number ? `${customer.address}, ${customer.number}` : customer.address;
@@ -126,7 +143,7 @@ export function whatsappMessage(id: number, order: OrderInput, createdAt: string
     new Date(createdAt).toLocaleString('pt-BR', { timeZone: SHOP.timezone }), '',
     `Nome: ${c.name}`, `WhatsApp: ${c.phone}`, `Endereço: ${formatAddress(c)}`, `Bairro: ${c.neighborhood}`, `Cidade: ${SHOP.city}`, c.location ? `Ponto de entrega: ${locationUrl(c.location)}` : '',
     c.reference ? `Referência: ${c.reference}` : '', '', '*Seu pedido*',
-    ...order.cart.pancakes.map(p => `${p.qty}× ${describe(p).name}\n${describe(p).details}`),
+    ...mainItems(order.cart).map(p => `${p.qty}× ${p.name}\n${p.details}`),
     ...drinks.filter(d => order.cart.drinks[d.id]).map(d => `${order.cart.drinks[d.id]}× ${d.name}`), '',
     `Total: ${money(savedTotalCents)}`, 'Entrega grátis, sujeita à área de atendimento.',
     `Pagamento: ${c.payment === 'pix' ? 'Pix' : 'Cartão (crédito/débito por aproximação)'}`,

@@ -32,7 +32,7 @@ export async function managementWorkbook(report: ManagementReport) {
   for (const row of report.daily) daily.addRow([row.day,row.received,row.completed,row.cancelled,row.received-row.completed-row.cancelled,row.revenue_cents/100]);
   daily.getColumn(6).numFmt = '"R$" #,##0.00';
   const products = sheet('Produtos', ['Categoria', 'Produto / combinação', 'Unidades'], [18, 100, 18]);
-  for (const p of report.products) products.addRow([p.kind === 'drink' ? 'Bebida' : 'Panqueca',p.label,p.quantity]);
+  for (const p of report.products) products.addRow([p.kind === 'drink' ? 'Bebida' : p.kind === 'pot' ? 'Macarrão no pote' : 'Panqueca',p.label,p.quantity]);
   const hours = sheet('Horários', ['Hora local', 'Pedidos recebidos'], [20, 24]);
   for (const h of report.hourly) hours.addRow([`${String(h.hour).padStart(2,'0')}:00`,h.received]);
   const payment = sheet('Pagamentos', ['Forma informada', 'Pedidos concluídos', 'Observação'], [30, 25, 75]);
