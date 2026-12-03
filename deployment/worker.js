@@ -3,12 +3,21 @@ var __name = (target, value) => __defProp(target, "name", { value, configurable:
 
 // shared/pasta.ts
 var potName = "Macarr\xE3o no pote \xB7 500 ml";
-var potPrice = 2399;
+var ingredientLimit = 6;
+var proteins = [
+  { id: "carne", name: "Carne mo\xEDda", cents: 2399 },
+  { id: "frango", name: "Frango desfiado", cents: 2399 }
+];
+function potPrice(p) {
+  return proteins.find((option2) => option2.id === p.protein)?.cents ?? 2399;
+}
+__name(potPrice, "potPrice");
 var pastaShapes = [{ id: "espaguete", name: "Espaguete" }, { id: "parafuso", name: "Parafuso" }, { id: "penne", name: "Penne" }];
-var pastaSauces = [{ id: "vermelho", name: "Vermelho" }, { id: "branco", name: "Branco" }];
+var pastaSauces = [{ id: "vermelho", name: "Vermelho (Tomate Pomodoro)" }, { id: "branco", name: "Branco (Besciamella)" }];
 var ingredients = [
-  { id: "carne", name: "Carne mo\xEDda" },
-  { id: "frango", name: "Frango desfiado" },
+  { id: "azeitona", name: "Azeitona" },
+  { id: "cenoura", name: "Cenoura" },
+  { id: "salsicha", name: "Salsicha" },
   { id: "cheiro-verde", name: "Cheiro-verde" },
   { id: "milho", name: "Milho verde" },
   { id: "oregano", name: "Or\xE9gano" },
@@ -19,11 +28,11 @@ var ingredients = [
 ];
 function potDetails(p) {
   const name = /* @__PURE__ */ __name((list, id) => list.find((item) => item.id === id)?.name ?? id, "name");
-  return [name(pastaShapes, p.shape), "Molho " + name(pastaSauces, p.sauce).toLowerCase(), ...p.ingredients.map((id) => name(ingredients, id))].join(" \xB7 ");
+  return [name(pastaShapes, p.shape), "Molho " + name(pastaSauces, p.sauce), ...p.protein ? ["Prote\xEDna: " + name(proteins, p.protein)] : [], ...p.ingredients.map((id) => name([...ingredients, ...proteins], id))].join(" \xB7 ");
 }
 __name(potDetails, "potDetails");
 function potStockKeys(p) {
-  return ["pot:500ml", "shape:" + p.shape, "pasta-sauce:" + p.sauce, ...p.ingredients.map((id) => "ingredient:" + id)];
+  return ["pot:500ml", "shape:" + p.shape, "pasta-sauce:" + p.sauce, ...p.protein ? ["ingredient:" + p.protein] : [], ...p.ingredients.map((id) => "ingredient:" + id)];
 }
 __name(potStockKeys, "potStockKeys");
 
@@ -94,7 +103,7 @@ function quantity(v, min = 0) {
   return v;
 }
 __name(quantity, "quantity");
-function validateCart(value) {
+function validateCart(value, allowLegacyPots = false) {
   const v = record(value);
   if (!Array.isArray(v.pancakes) || v.pancakes.length > 30) throw new ValidationError("Carrinho inv\xE1lido.");
   const pancakes = v.pancakes.map((item) => {
@@ -112,10 +121,13 @@ function validateCart(value) {
   if (!Array.isArray(rawPots) || rawPots.length > 30) throw new ValidationError("Limite de 30 combina\xE7\xF5es de macarr\xE3o.");
   const pots = rawPots.map((raw) => {
     const p = record(raw);
-    if (!Array.isArray(p.ingredients) || p.ingredients.length > ingredients.length) throw new ValidationError("Ingredientes inv\xE1lidos.");
-    const ids = p.ingredients.map((id) => option(id, ingredients)).sort();
+    const legacy = allowLegacyPots && p.protein === void 0;
+    if (!legacy && !proteins.some((x) => x.id === p.protein)) throw new ValidationError("Escolha uma prote\xEDna para cada macarronada.");
+    if (!legacy && Array.isArray(p.ingredients) && p.ingredients.length > ingredientLimit) throw new ValidationError("Escolha at\xE9 6 ingredientes por pote.");
+    if (!Array.isArray(p.ingredients) || p.ingredients.length > (legacy ? 9 : ingredientLimit)) throw new ValidationError("Ingredientes inv\xE1lidos.");
+    const ids = p.ingredients.map((id) => option(id, legacy ? [...ingredients, ...proteins] : ingredients)).sort();
     if (new Set(ids).size !== ids.length) throw new ValidationError("Ingredientes repetidos.");
-    return { shape: option(p.shape, pastaShapes), sauce: option(p.sauce, pastaSauces), ingredients: ids, qty: quantity(p.qty, 1) };
+    return { shape: option(p.shape, pastaShapes), sauce: option(p.sauce, pastaSauces), ...legacy ? {} : { protein: option(p.protein, proteins) }, ingredients: ids, qty: quantity(p.qty, 1) };
   });
   if (pots.reduce((sum, p) => sum + p.qty, 0) > 99) throw new ValidationError("Limite de 99 potes por pedido.");
   return { pancakes, drinks: result, ...pots.length ? { pots } : {} };
@@ -132,9 +144,9 @@ function locationUrl(location) {
   return `https://www.google.com/maps?q=${location.latitude},${location.longitude}`;
 }
 __name(locationUrl, "locationUrl");
-function validateOrder(value) {
+function validateOrder(value, allowLegacyPots = false) {
   const v = record(value);
-  const cart = validateCart(v.cart);
+  const cart = validateCart(v.cart, allowLegacyPots);
   const c = record(v.customer);
   if (!cart.pancakes.length && !cart.pots?.length) throw new ValidationError("Adicione pelo menos uma panqueca ou um pote de macarr\xE3o.");
   const phone = text(c.phone, "o WhatsApp", 10, 22).replace(/\D/g, "");
@@ -159,7 +171,7 @@ function totals(cart) {
   const pancakeCents = Math.floor(count / 2) * prices.pair + count % 2 * prices.single;
   const drinkCents = drinks.reduce((n, d) => n + (cart.drinks[d.id] ?? 0) * d.cents, 0);
   const potCount = (cart.pots ?? []).reduce((sum, p) => sum + p.qty, 0);
-  const potCents = potCount * potPrice;
+  const potCents = (cart.pots ?? []).reduce((sum, p) => sum + p.qty * potPrice(p), 0);
   return { potCount, potCents, count, pancakeCents, drinkCents, totalCents: pancakeCents + potCents + drinkCents, savings: count * prices.single - pancakeCents };
 }
 __name(totals, "totals");
@@ -230,6 +242,7 @@ var stockCatalog = [
   { key: "pot:500ml", name: potName, group: "Macarr\xE3o no pote" },
   ...pastaShapes.map((p) => ({ key: "shape:" + p.id, name: p.name, group: "Tipos de macarr\xE3o" })),
   ...pastaSauces.map((p) => ({ key: "pasta-sauce:" + p.id, name: p.name, group: "Molhos do macarr\xE3o" })),
+  ...proteins.map((p) => ({ key: "ingredient:" + p.id, name: p.name, group: "Prote\xEDnas do macarr\xE3o" })),
   ...ingredients.map((p) => ({ key: "ingredient:" + p.id, name: p.name, group: "Ingredientes do macarr\xE3o" })),
   ...drinks.map((p) => ({ key: `drink:${p.id}`, name: p.name, group: "Bebidas" }))
 ];
@@ -500,9 +513,10 @@ async function api(req, env) {
     const key = req.headers.get("Idempotency-Key") ?? "";
     if (!/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(key)) return fail("Identificador do pedido inv\xE1lido.", 400);
     if (!await rateLimit(req, env, "order", 20, 600)) return fail("Muitas tentativas. Aguarde alguns minutos.", 429);
-    const order = validateOrder(await readBody(req));
-    const hash = await digest(JSON.stringify(order));
+    const input = await readBody(req);
     const existing = await env.DB.prepare("SELECT * FROM orders WHERE request_key = ?").bind(key).first();
+    const order = validateOrder(input, !!existing);
+    const hash = await digest(JSON.stringify(order));
     if (existing) return existing.request_hash === hash ? json(receipt(existing)) : fail("Esta tentativa pertence a outro pedido. Atualize os dados para continuar.", 409);
     const setting = await env.DB.prepare("SELECT accepting_orders FROM shop_settings WHERE id = 1").first();
     if (setting?.accepting_orders !== 1) return fail("A loja pausou novos pedidos. Seu carrinho continua salvo.", 409);

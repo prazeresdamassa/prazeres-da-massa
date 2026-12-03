@@ -4,13 +4,13 @@
     "size": 4699,
     "mime": "text/css"
   },
-  "/assets/ManagementPanel-DLACG6hX.js": {
-    "hash": "e6080f4e6281df472e923ca16ff09848",
+  "/assets/ManagementPanel-Dc1bTZlg.js": {
+    "hash": "9a279c9b08984dc1b20c8b7bbf1d4458",
     "size": 15137,
     "mime": "text/javascript"
   },
-  "/assets/StockPanel-CcJ86nLK.js": {
-    "hash": "b75e4fb6f0e5b8238fce6e3b65d7248c",
+  "/assets/StockPanel-BZ9sid6V.js": {
+    "hash": "faee98b964b17e2924ab0c7074f05b50",
     "size": 4677,
     "mime": "text/javascript"
   },
@@ -19,9 +19,9 @@
     "size": 929389,
     "mime": "text/javascript"
   },
-  "/assets/index-BvFcFnxY.js": {
-    "hash": "752d8f94c425148bad686cf8ac613f91",
-    "size": 298885,
+  "/assets/index-CSxwIQn8.js": {
+    "hash": "e67f495e09edd9b2fd5385f2c760334a",
+    "size": 300423,
     "mime": "text/javascript"
   },
   "/assets/index-CV4zvvVm.css": {
@@ -34,8 +34,8 @@
     "size": 148613,
     "mime": "text/javascript"
   },
-  "/assets/management-excel-BYRJ4wAq.js": {
-    "hash": "0cd93eefe98e1dbe44f1633f9ea98cc1",
+  "/assets/management-excel-GK6SmENL.js": {
+    "hash": "247a2db3df8344c3dbc687a8bf651aa2",
     "size": 3420,
     "mime": "text/javascript"
   },
@@ -125,7 +125,7 @@
     "mime": "text/css"
   },
   "/index.html": {
-    "hash": "beb4a00e1f03e17471d8ac549f4be8ca",
+    "hash": "293f10ecf0a132ab48578a3e7810d5f7",
     "size": 832,
     "mime": "text/html"
   },
@@ -137,6 +137,11 @@
   "/massas/alho.webp": {
     "hash": "0f93dcb96d850c06ea2b78c9e2c3665e",
     "size": 10012,
+    "mime": "image/webp"
+  },
+  "/massas/azeitona.webp": {
+    "hash": "fbc2b5ed908a94baa9e426db211d6115",
+    "size": 10190,
     "mime": "image/webp"
   },
   "/massas/branco.webp": {
@@ -152,6 +157,11 @@
   "/massas/carne.webp": {
     "hash": "20dea5ab0b258b373017df0615cb333e",
     "size": 13004,
+    "mime": "image/webp"
+  },
+  "/massas/cenoura.webp": {
+    "hash": "b1d369ee67f0b2d7aabf58cffef776d6",
+    "size": 13104,
     "mime": "image/webp"
   },
   "/massas/cheiro-verde.webp": {
@@ -197,6 +207,11 @@
   "/massas/pimenta.webp": {
     "hash": "d459d91ec0a6553d015f1b5496949061",
     "size": 10894,
+    "mime": "image/webp"
+  },
+  "/massas/salsicha.webp": {
+    "hash": "bc9a0a1f9d085793e9398ccc44f6c413",
+    "size": 10668,
     "mime": "image/webp"
   },
   "/massas/vermelho.webp": {
