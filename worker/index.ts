@@ -69,9 +69,10 @@ async function api(req: Request, env: Env) {
     const key = req.headers.get('Idempotency-Key') ?? '';
     if (!/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(key)) return fail('Identificador do pedido inválido.', 400);
     if (!await rateLimit(req, env, 'order', 20, 600)) return fail('Muitas tentativas. Aguarde alguns minutos.', 429);
-    const order = validateOrder(await readBody(req));
-    const hash = await digest(JSON.stringify(order));
+    const input = await readBody(req);
     const existing = await env.DB.prepare('SELECT * FROM orders WHERE request_key = ?').bind(key).first<Row>();
+    const order = validateOrder(input, !!existing);
+    const hash = await digest(JSON.stringify(order));
     if (existing) return existing.request_hash === hash ? json(receipt(existing)) : fail('Esta tentativa pertence a outro pedido. Atualize os dados para continuar.', 409);
     const setting = await env.DB.prepare('SELECT accepting_orders FROM shop_settings WHERE id = 1').first<{ accepting_orders: number }>();
     if (setting?.accepting_orders !== 1) return fail('A loja pausou novos pedidos. Seu carrinho continua salvo.', 409);

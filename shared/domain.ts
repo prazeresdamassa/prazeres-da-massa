@@ -1,4 +1,4 @@
-import { pastaShapes, pastaSauces, ingredients, potDetails, potName, potPrice, type Pot } from './pasta';
+import { pastaShapes, pastaSauces, proteins, ingredientLimit, ingredients, potDetails, potName, potPrice, type Pot } from './pasta';
 export const SHOP = {
   name: 'Prazeres da Massa', whatsapp: '5598981997360',
   pix: '98982878794', pixOwner: 'Romilly Sousa Prazeres',
@@ -70,7 +70,7 @@ function quantity(v: unknown, min = 0) {
   if (typeof v !== 'number' || !Number.isInteger(v) || v < min || v > 99) throw new ValidationError('Quantidade inválida (máximo de 99).');
   return v;
 }
-export function validateCart(value: unknown): Cart {
+export function validateCart(value: unknown, allowLegacyPots = false): Cart {
   const v = record(value);
   if (!Array.isArray(v.pancakes) || v.pancakes.length > 30) throw new ValidationError('Carrinho inválido.');
   const pancakes = v.pancakes.map(item => {
@@ -88,10 +88,13 @@ export function validateCart(value: unknown): Cart {
   if (!Array.isArray(rawPots) || rawPots.length > 30) throw new ValidationError('Limite de 30 combinações de macarrão.');
   const pots = rawPots.map(raw => {
     const p = record(raw);
-    if (!Array.isArray(p.ingredients) || p.ingredients.length > ingredients.length) throw new ValidationError('Ingredientes inválidos.');
-    const ids = p.ingredients.map(id => option(id, ingredients)).sort();
+    const legacy = allowLegacyPots && p.protein === undefined;
+    if (!legacy && !proteins.some(x=>x.id===p.protein)) throw new ValidationError('Escolha uma proteína para cada macarronada.');
+    if (!legacy && Array.isArray(p.ingredients) && p.ingredients.length > ingredientLimit) throw new ValidationError('Escolha até 6 ingredientes por pote.');
+    if (!Array.isArray(p.ingredients) || p.ingredients.length > (legacy ? 9 : ingredientLimit)) throw new ValidationError('Ingredientes inválidos.');
+    const ids = p.ingredients.map(id => option(id, legacy ? [...ingredients,...proteins] : ingredients)).sort();
     if (new Set(ids).size !== ids.length) throw new ValidationError('Ingredientes repetidos.');
-    return { shape:option(p.shape,pastaShapes), sauce:option(p.sauce,pastaSauces), ingredients:ids, qty:quantity(p.qty,1) };
+    return { shape:option(p.shape,pastaShapes), sauce:option(p.sauce,pastaSauces), ...(legacy ? {} : {protein:option(p.protein,proteins)}), ingredients:ids, qty:quantity(p.qty,1) };
   });
   if (pots.reduce((sum,p)=>sum+p.qty,0)>99) throw new ValidationError('Limite de 99 potes por pedido.');
   return { pancakes, drinks: result, ...(pots.length ? {pots} : {}) };
@@ -105,8 +108,8 @@ export function validateLocation(value: unknown): DeliveryLocation | undefined {
 export function locationUrl(location: DeliveryLocation) {
   return `https://www.google.com/maps?q=${location.latitude},${location.longitude}`;
 }
-export function validateOrder(value: unknown): OrderInput {
-  const v = record(value); const cart = validateCart(v.cart); const c = record(v.customer);
+export function validateOrder(value: unknown, allowLegacyPots = false): OrderInput {
+  const v = record(value); const cart = validateCart(v.cart,allowLegacyPots); const c = record(v.customer);
   if (!cart.pancakes.length && !cart.pots?.length) throw new ValidationError('Adicione pelo menos uma panqueca ou um pote de macarrão.');
   const phone = text(c.phone, 'o WhatsApp', 10, 22).replace(/\D/g, '');
   if (!/^\d{10,11}$/.test(phone)) throw new ValidationError('Informe seu WhatsApp com DDD (10 ou 11 dígitos).');
@@ -121,7 +124,7 @@ export function totals(cart: Cart) {
   const pancakeCents = Math.floor(count / 2) * prices.pair + count % 2 * prices.single;
   const drinkCents = drinks.reduce((n, d) => n + (cart.drinks[d.id] ?? 0) * d.cents, 0);
   const potCount = (cart.pots ?? []).reduce((sum,p)=>sum+p.qty,0);
-  const potCents = potCount * potPrice;
+  const potCents = (cart.pots ?? []).reduce((sum,p)=>sum+p.qty*potPrice(p),0);
   return { potCount, potCents, count, pancakeCents, drinkCents, totalCents: pancakeCents + potCents + drinkCents, savings: count * prices.single - pancakeCents };
 }
 export function describe(p: Pancake) {

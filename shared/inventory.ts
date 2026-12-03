@@ -1,4 +1,4 @@
-import { pastaShapes, pastaSauces, ingredients, potName, potStockKeys } from './pasta';
+import { pastaShapes, pastaSauces, proteins, ingredients, potName, potStockKeys } from './pasta';
 import { fillings, doughs, sauces, extras, drinks, type Cart } from './domain';
 export type StockItem = { key: string; name: string; group: string; available: boolean };
 export const categories = [{id:'panquecas',name:'Panquecas'},{id:'massas',name:'Massas'},{id:'bebidas',name:'Bebidas'}] as const;
@@ -11,6 +11,7 @@ export const stockCatalog = [
   {key:'pot:500ml',name:potName,group:'Macarrão no pote'},
   ...pastaShapes.map(p=>({key:'shape:'+p.id,name:p.name,group:'Tipos de macarrão'})),
   ...pastaSauces.map(p=>({key:'pasta-sauce:'+p.id,name:p.name,group:'Molhos do macarrão'})),
+  ...proteins.map(p=>({key:'ingredient:'+p.id,name:p.name,group:'Proteínas do macarrão'})),
   ...ingredients.map(p=>({key:'ingredient:'+p.id,name:p.name,group:'Ingredientes do macarrão'})),
   ...drinks.map(p=>({key:`drink:${p.id}`,name:p.name,group:'Bebidas'})),
 ];
