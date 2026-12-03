@@ -19,6 +19,7 @@ const updates = {
 ❤️ Agradecemos pela sua preferência!
 
 ⭐ *Sua opinião é importante!* Conte-nos como foi sua experiência com nossos produtos.
+https://g.page/r/CXHOGymv-gL1EAE/review
 
 📲 *Acompanhe nossas novidades e promoções:*
 
