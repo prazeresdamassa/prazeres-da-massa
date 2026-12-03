@@ -6,7 +6,7 @@ import { LocalDB } from './local-db';
 import { buildManagementReport } from '../worker/management';
 
 test('pote tem preço fixo, estoque por ingrediente e vendas por combinação',async()=>{
-  const pots=[{shape:'penne',sauce:'branco',ingredients:['milho','alho'],qty:2}];
+  const pots=[{shape:'penne',sauce:'branco',protein:'carne',ingredients:['milho','alho'],qty:2}];
   const cart=validateCart({pots,pancakes:[],drinks:{}});
   assert.equal(totals(cart).totalCents,4798);
   assert.match(mainItems(cart)[0].details,/Alho frito/);
@@ -22,4 +22,16 @@ test('pote tem preço fixo, estoque por ingrediente e vendas por combinação',a
   assert.match(result.products[0].label,/Macarrão no pote.*Penne/);
   assert.equal(result.metrics.revenueCents,4798);
   db.sqlite.close();
+});
+
+test('proteína obrigatória, seis ingredientes à escolha e estoque independente',()=>{
+  const pot={shape:'penne',sauce:'vermelho',protein:'frango',qty:1,ingredients:['azeitona','cenoura','salsicha','milho','alho','oregano']};
+  const validate=(p:typeof pot)=>validateCart({pots:[p],pancakes:[],drinks:{}});
+  const cart=validate(pot);
+  assert.equal(totals(cart).totalCents,2399);
+  assert.equal(stockIssues(cart,['ingredient:frango'])[0].group,'Proteínas do macarrão');
+  assert.match(mainItems(cart)[0].details,/Tomate Pomodoro.*Frango desfiado/);
+  assert.throws(()=>validate({...pot,ingredients:[...pot.ingredients,'mussarela']}));
+  assert.throws(()=>validate({...pot,protein:''}));
+  assert.throws(()=>validate({...pot,ingredients:['carne']}));
 });
