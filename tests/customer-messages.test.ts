@@ -25,7 +25,7 @@ test('cada etapa prepara a mensagem solicitada e preserva emojis, negrito e queb
   assert.ok(dispatched.includes('🛵 *Seu pedido saiu para entrega e está a caminho!*'));
   assert.ok(dispatched.endsWith('📲 Por favor, mantenha seu telefone disponível para facilitar o recebimento.'));
   const completed = preparedStatusMessage(order,'completed')!.text;
-  for (const expected of ['❤️ Agradecemos pela sua preferência!','⭐ *Sua opinião é importante!* Conte-nos como foi sua experiência com nossos produtos.','📲 *Acompanhe nossas novidades e promoções:*','📸 Instagram: *@prazeresdamassachap*\n📱 Status do WhatsApp','Será um prazer atender você novamente!']) assert.ok(completed.includes(expected));
+  for (const expected of ['❤️ Agradecemos pela sua preferência!','⭐ *Sua opinião é importante!* Conte-nos como foi sua experiência com nossos produtos.\nhttps://g.page/r/CXHOGymv-gL1EAE/review','📲 *Acompanhe nossas novidades e promoções:*','📸 Instagram: *@prazeresdamassachap*\n📱 Status do WhatsApp','Será um prazer atender você novamente!']) assert.ok(completed.includes(expected));
   assert.ok(completed.endsWith('❤️ *Prazeres da Massa*\n*Massas Artesanais*'));
 });
 
