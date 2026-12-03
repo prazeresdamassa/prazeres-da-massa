@@ -24,3 +24,13 @@ test('cupom mostra total histórico, observações, complementos e escapa dados 
   const card=renderToStaticMarkup(createElement(PrintReceipt,{order:{...order,customer:{...order.customer,payment:'card'}}}));
   assert.ok(!card.includes(SHOP.pix)); assert.doesNotMatch(card,/Chave Pix/);
 });
+
+test('cupom organiza cada pote por proteína, massa e ingredientes de finalização', () => {
+  const pot = { qty:1, shape:'penne', sauce:'branco', ingredients:['alho','milho','oregano','mussarela','cenoura'] };
+  const order: PrintableOrder = {id:1,createdAt:'2026-12-03T18:00:00Z',status:'accepted',totalCents:4798,
+    customer:{name:'Teste',phone:'98999999999',address:'Rua',neighborhood:'Centro',notes:'',reference:'',payment:'card'},
+    cart:{pancakes:[],drinks:{},pots:[{...pot,protein:'frango'},{...pot,ingredients:['carne','alho']}]}};
+  const text = renderToStaticMarkup(createElement(PrintReceipt,{order})).replace(/<[^>]*>/g,'');
+  assert.match(text,/Proteína: Frango desfiadoMassa: Penne · Molho Branco \(Besciamella\)Ingredientes: Milho verde, Cenoura, Mussarela, Orégano, Alho frito/);
+  assert.match(text,/Proteína: Carne moídaMassa: Penne.*Ingredientes: Alho frito/);
+});
