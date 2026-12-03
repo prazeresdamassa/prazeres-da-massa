@@ -28,6 +28,8 @@ test('migração recupera início de pedidos em preparo e não inventa tempo de 
   db.sqlite.exec(readFileSync(new URL('../migrations/0003_management.sql',import.meta.url),'utf8'));
   db.sqlite.exec(readFileSync(new URL('../migrations/0004_inventory_preparation.sql',import.meta.url),'utf8'));
   db.sqlite.exec(readFileSync(new URL('../migrations/0005_pasta.sql',import.meta.url),'utf8'));
+  db.sqlite.exec(readFileSync(new URL('../migrations/0006_categories.sql',import.meta.url),'utf8'));
+  db.sqlite.exec(readFileSync(new URL('../migrations/0007_ingredients.sql',import.meta.url),'utf8'));
   const rows=db.sqlite.prepare('SELECT id,preparation_started_at,preparation_finished_at FROM orders ORDER BY id').all();
   assert.equal(rows[0].preparation_started_at,'2026-11-25T19:00:00.000Z');
   assert.equal(rows[1].preparation_started_at,null);assert.equal(rows[2].preparation_started_at,null);
@@ -42,6 +44,6 @@ test('migração recupera início de pedidos em preparo e não inventa tempo de 
 
 test('estoque considera opções e bebidas selecionadas, ignora Sem molho e bebidas zeradas',()=>{
   const cart={pancakes:[{filling:'frango',dough:'verde',sauce:'sem',extras:['queijo'],qty:2}],drinks:{coca:1,'coca-zero':0}};
-  assert.deepEqual(cartStockKeys(cart),['filling:frango','dough:verde','extra:queijo','drink:coca']);
+  assert.deepEqual(cartStockKeys(cart),['category:panquecas','category:bebidas','filling:frango','dough:verde','extra:queijo','drink:coca']);
   assert.deepEqual(stockIssues(cart,['filling:frango','drink:coca-zero']).map(p=>p.key),['filling:frango']);
 });

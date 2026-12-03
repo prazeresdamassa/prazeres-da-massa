@@ -130,3 +130,6 @@ body,button,input,textarea,select{font-family:'Inter',Arial,Helvetica,sans-serif
 .pot-group label span{display:flex;align-items:center;gap:6px;padding:8px;color:#412c20;font-size:.95rem;font-weight:600}
 .pot-group input{accent-color:#a64629;flex:none}
 .pot-group small{display:block;padding:0 8px 8px;color:#83351c}
+
+.category-menu button:disabled{color:#655a50;background:#eee9e2;cursor:not-allowed}
+.category-menu button small{display:block;font-size:.7rem;line-height:1.25;font-weight:500}

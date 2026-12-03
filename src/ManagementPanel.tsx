@@ -1,3 +1,4 @@
+import StockPanel from './StockPanel';
 import { useEffect, useRef, useState } from 'react';
 import { BarChart3, Download, Save, RefreshCw, FolderOpen } from 'lucide-react';
 import { money, SHOP } from '../shared/domain';
@@ -76,6 +77,7 @@ export default function ManagementPanel({ onSessionExpired }: { onSessionExpired
   const maxHour=Math.max(1,...(report?.hourly.map(h=>h.received)??[]));
   return <main className="management-panel">
     <header className="management-heading"><div><span className="overline">GESTÃO DA LOJA</span><h1><BarChart3/> Seu negócio em números</h1><p>Acompanhe pedidos, vendas e preferências dos clientes.</p></div></header>
+    <StockPanel categoriesOnly onSessionExpired={onSessionExpired}/>
     <form className="management-filters" onSubmit={e=>{e.preventDefault();void analyze(period);}}>
       <label>Análise<select value={mode} disabled={!!busy} onChange={e=>setMode(e.target.value)}><option value="day">Diária</option><option value="range">Período personalizado</option><option value="month">Mensal</option><option value="quarter">Trimestral</option></select></label>
       {mode==='day'?<label>Dia<input type="date" required value={day} min="2000-01-01" max="2099-12-31" disabled={!!busy} onChange={e=>setDay(e.target.value)}/></label>:mode==='range'?<><label>Data inicial<input type="date" required value={start} min="2000-01-01" max="2099-12-31" disabled={!!busy} onChange={e=>setStart(e.target.value)}/></label><label>Data final<input type="date" required value={end} min={start || '2000-01-01'} max="2099-12-31" disabled={!!busy} onChange={e=>setEnd(e.target.value)}/></label></>:mode==='month'?<label>Mês<input type="month" required value={month} min="2000-01" max="2099-12" disabled={!!busy} onChange={e=>setMonth(e.target.value)}/></label>:<><label>Ano<input type="number" min="2000" max="2099" required value={year} disabled={!!busy} onChange={e=>setYear(e.target.value)}/></label><label>Trimestre<select value={quarter} disabled={!!busy} onChange={e=>setQuarter(e.target.value)}>{[1,2,3,4].map(q=><option value={q} key={q}>{q}º trimestre</option>)}</select></label></>}
