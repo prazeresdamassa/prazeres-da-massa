@@ -35,3 +35,14 @@ test('proteína obrigatória, seis ingredientes à escolha e estoque independent
   assert.throws(()=>validate({...pot,protein:''}));
   assert.throws(()=>validate({...pot,ingredients:['carne']}));
 });
+
+test('Fettuccine comum e penne integral especial têm preços e estoques independentes',()=>{
+  for(const protein of ['carne','frango']){
+    const pot={shape:'fettuccine',protein,sauce:'vermelho',ingredients:['milho'],qty:1};
+    const cart=validateCart({pots:[pot,{...pot,shape:'penne-arroz-integral',qty:2}],drinks:{},pancakes:[]});
+    assert.equal(totals(cart).totalCents,2399+2*2699);
+    assert.match(mainItems(cart)[1].name,/Linha Especial/);
+    assert.match(mainItems(cart)[1].details,/massa de arroz/);
+    assert.equal(stockIssues(cart,['shape:penne-arroz-integral']).length,1);
+  }
+});

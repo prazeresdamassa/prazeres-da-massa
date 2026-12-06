@@ -30,6 +30,7 @@ test('migração recupera início de pedidos em preparo e não inventa tempo de 
   db.sqlite.exec(readFileSync(new URL('../migrations/0005_pasta.sql',import.meta.url),'utf8'));
   db.sqlite.exec(readFileSync(new URL('../migrations/0006_categories.sql',import.meta.url),'utf8'));
   db.sqlite.exec(readFileSync(new URL('../migrations/0007_ingredients.sql',import.meta.url),'utf8'));
+  db.sqlite.exec(readFileSync(new URL('../migrations/0008_pasta_shapes.sql',import.meta.url),'utf8'));
   const rows=db.sqlite.prepare('SELECT id,preparation_started_at,preparation_finished_at FROM orders ORDER BY id').all();
   assert.equal(rows[0].preparation_started_at,'2026-11-25T19:00:00.000Z');
   assert.equal(rows[1].preparation_started_at,null);assert.equal(rows[2].preparation_started_at,null);

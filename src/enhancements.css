@@ -133,3 +133,6 @@ body,button,input,textarea,select{font-family:'Inter',Arial,Helvetica,sans-serif
 
 .category-menu button:disabled{color:#655a50;background:#eee9e2;cursor:not-allowed}
 .category-menu button small{display:block;font-size:.7rem;line-height:1.25;font-weight:500}
+
+.pasta-launch{margin:1rem 0;padding:1rem;border-left:4px solid #ab492c;border-radius:6px;background:#fff4e7}
+.pasta-launch p{margin:.4rem 0 0}

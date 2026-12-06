@@ -4,10 +4,17 @@ export const proteins = [
   {id:'carne',name:'Carne moída',cents:2399},
   {id:'frango',name:'Frango desfiado',cents:2399},
 ];
-export function potPrice(p:Pot) {
+export const specialShape = 'penne-arroz-integral';
+export const specialPrice = 2699;
+export const specialName = 'Macarronada no Pote – Linha Especial';
+export function potLabel(p:Pick<Pot,'shape'>) {
+  return p.shape === specialShape ? specialName+' · 500 ml' : potName;
+}
+export function potPrice(p:Pick<Pot,'shape'|'protein'>) {
+  if (p.shape === specialShape) return specialPrice;
   return proteins.find(option=>option.id===p.protein)?.cents ?? 2399;
 }
-export const pastaShapes = [{id:'espaguete',name:'Espaguete'},{id:'parafuso',name:'Parafuso'},{id:'penne',name:'Penne'}];
+export const pastaShapes = [{id:'espaguete',name:'Espaguete'},{id:'parafuso',name:'Parafuso'},{id:'penne',name:'Penne'},{id:'fettuccine',name:'Fettuccine'},{id:specialShape,name:'Penne Integral zero glúten (massa de arroz)'}];
 export const pastaSauces = [{id:'vermelho',name:'Vermelho (Tomate Pomodoro)'},{id:'branco',name:'Branco (Besciamella)'}];
 export const ingredients = [
   {id:'azeitona',name:'Azeitona'}, {id:'cenoura',name:'Cenoura'}, {id:'salsicha',name:'Salsicha'},
