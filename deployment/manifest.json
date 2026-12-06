@@ -4,13 +4,13 @@
     "size": 4699,
     "mime": "text/css"
   },
-  "/assets/ManagementPanel-CQK0Hcdp.js": {
-    "hash": "c3f61e2e896406a158a8cefe0af428d7",
+  "/assets/ManagementPanel-Crg9HMMv.js": {
+    "hash": "2defd1adbfbee13f4dded9e4f06c3163",
     "size": 15137,
     "mime": "text/javascript"
   },
-  "/assets/StockPanel-BaxtRRKc.js": {
-    "hash": "057d12c2267f554937f6891ad6753cd7",
+  "/assets/StockPanel-wqt4X51h.js": {
+    "hash": "da6d0c08366d18a34130b77a90241156",
     "size": 4677,
     "mime": "text/javascript"
   },
@@ -19,14 +19,14 @@
     "size": 929389,
     "mime": "text/javascript"
   },
-  "/assets/index-CbF9A61o.js": {
-    "hash": "ec92f8b36eb9048f8bb6f80411b7e993",
-    "size": 302045,
+  "/assets/index-BMxljBa4.js": {
+    "hash": "078b70e243723971b68e43b8731631d8",
+    "size": 302079,
     "mime": "text/javascript"
   },
-  "/assets/index-LP5uMIcx.css": {
-    "hash": "4aab9833702ed2ce769450f940f77c75",
-    "size": 66491,
+  "/assets/index-pkUg1LVU.css": {
+    "hash": "7cf8efcc4dfd07104056157db4945048",
+    "size": 66580,
     "mime": "text/css"
   },
   "/assets/leaflet-src-DJ4Q_oD4.js": {
@@ -34,8 +34,8 @@
     "size": 148613,
     "mime": "text/javascript"
   },
-  "/assets/management-excel-CJWJ5NpI.js": {
-    "hash": "e72d9712c5c2b1d36d27392a733d1a13",
+  "/assets/management-excel-BHZ4VQlo.js": {
+    "hash": "43c32175c439c05523a744e418110a46",
     "size": 3420,
     "mime": "text/javascript"
   },
@@ -125,7 +125,7 @@
     "mime": "text/css"
   },
   "/index.html": {
-    "hash": "9ac13f3333f53caca96b219bffcc6338",
+    "hash": "22ec39e927f073107e2082afc896b15c",
     "size": 832,
     "mime": "text/html"
   },
