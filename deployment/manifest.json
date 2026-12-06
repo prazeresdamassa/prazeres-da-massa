@@ -4,13 +4,13 @@
     "size": 4699,
     "mime": "text/css"
   },
-  "/assets/ManagementPanel-CMRuRJ_6.js": {
-    "hash": "23aa3942e914f4c747ebb21ad63ff519",
+  "/assets/ManagementPanel-NfKiSeNV.js": {
+    "hash": "8eda5ac8c62e235614352dc205eb8b1f",
     "size": 15137,
     "mime": "text/javascript"
   },
-  "/assets/StockPanel-8B95Cryc.js": {
-    "hash": "4e1787de966e1819d3a40d1a3eda84f8",
+  "/assets/StockPanel-BshEoC-_.js": {
+    "hash": "4423d5346f8823ecd5e3edb4d9fed2c8",
     "size": 4677,
     "mime": "text/javascript"
   },
@@ -19,14 +19,14 @@
     "size": 929389,
     "mime": "text/javascript"
   },
-  "/assets/index-B8o05MAS.js": {
-    "hash": "91377f2d9fdc6324102044d9dcd9deeb",
-    "size": 301237,
+  "/assets/index-DKMRX5ct.js": {
+    "hash": "91560934234859addac83f97aa238599",
+    "size": 302051,
     "mime": "text/javascript"
   },
-  "/assets/index-CV4zvvVm.css": {
-    "hash": "390c249a5cce6ed4291daf207de73b68",
-    "size": 66350,
+  "/assets/index-LP5uMIcx.css": {
+    "hash": "4aab9833702ed2ce769450f940f77c75",
+    "size": 66491,
     "mime": "text/css"
   },
   "/assets/leaflet-src-DJ4Q_oD4.js": {
@@ -34,8 +34,8 @@
     "size": 148613,
     "mime": "text/javascript"
   },
-  "/assets/management-excel-CC-Nohkj.js": {
-    "hash": "86593da197f4501bd909720488907e1a",
+  "/assets/management-excel-BkD4SJfW.js": {
+    "hash": "cbec99b462378f777a93cb5f88867567",
     "size": 3420,
     "mime": "text/javascript"
   },
@@ -125,7 +125,7 @@
     "mime": "text/css"
   },
   "/index.html": {
-    "hash": "3578cb585b1f0a90d14ac2f199c3fd8f",
+    "hash": "a99e5162f69ff22bbc7b82f1aee4c246",
     "size": 832,
     "mime": "text/html"
   },
@@ -174,6 +174,11 @@
     "size": 7480,
     "mime": "image/webp"
   },
+  "/massas/fettuccine.webp": {
+    "hash": "c3ed769433c824bda579819a20bbdc1e",
+    "size": 9124,
+    "mime": "image/webp"
+  },
   "/massas/frango.webp": {
     "hash": "cdd41b555ffde28212126fa02df3bd6a",
     "size": 9692,
@@ -197,6 +202,11 @@
   "/massas/parafuso.webp": {
     "hash": "9d93526f90c7ff63ae92446c032e8ecf",
     "size": 6936,
+    "mime": "image/webp"
+  },
+  "/massas/penne-arroz-integral.webp": {
+    "hash": "f4698f4a023e75c88b2c03c4d42e78e9",
+    "size": 14658,
     "mime": "image/webp"
   },
   "/massas/penne.webp": {

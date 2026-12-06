@@ -8,11 +8,19 @@ var proteins = [
   { id: "carne", name: "Carne mo\xEDda", cents: 2399 },
   { id: "frango", name: "Frango desfiado", cents: 2399 }
 ];
+var specialShape = "penne-arroz-integral";
+var specialPrice = 2699;
+var specialName = "Macarronada no Pote \u2013 Linha Especial";
+function potLabel(p) {
+  return p.shape === specialShape ? specialName + " \xB7 500 ml" : potName;
+}
+__name(potLabel, "potLabel");
 function potPrice(p) {
+  if (p.shape === specialShape) return specialPrice;
   return proteins.find((option2) => option2.id === p.protein)?.cents ?? 2399;
 }
 __name(potPrice, "potPrice");
-var pastaShapes = [{ id: "espaguete", name: "Espaguete" }, { id: "parafuso", name: "Parafuso" }, { id: "penne", name: "Penne" }];
+var pastaShapes = [{ id: "espaguete", name: "Espaguete" }, { id: "parafuso", name: "Parafuso" }, { id: "penne", name: "Penne" }, { id: "fettuccine", name: "Fettuccine" }, { id: specialShape, name: "Penne Integral zero gl\xFAten (massa de arroz)" }];
 var pastaSauces = [{ id: "vermelho", name: "Vermelho (Tomate Pomodoro)" }, { id: "branco", name: "Branco (Besciamella)" }];
 var ingredients = [
   { id: "azeitona", name: "Azeitona" },
@@ -189,7 +197,7 @@ __name(describe, "describe");
 function mainItems(cart) {
   return [
     ...cart.pancakes.map((p) => ({ ...describe(p), qty: p.qty })),
-    ...(cart.pots ?? []).map((p) => ({ name: potName, details: potDetails(p), qty: p.qty }))
+    ...(cart.pots ?? []).map((p) => ({ name: potLabel(p), details: potDetails(p), qty: p.qty }))
   ];
 }
 __name(mainItems, "mainItems");
@@ -360,8 +368,10 @@ async function buildManagementReport(db, period) {
   const products = items.map((item) => {
     let label = item.product_key;
     if (item.kind === "drink") label = drinks.find((d) => d.id === item.product_key)?.name ?? "Bebida";
-    else if (item.kind === "pot") label = potName + " \u2014 " + potDetails(JSON.parse(item.product_key));
-    else {
+    else if (item.kind === "pot") {
+      const pot = JSON.parse(item.product_key);
+      label = potLabel(pot) + " \u2014 " + potDetails(pot);
+    } else {
       try {
         const p = describe({ ...JSON.parse(item.product_key), qty: 1 });
         label = `${p.name} \u2014 ${p.details}`;
