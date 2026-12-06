@@ -134,5 +134,35 @@ body,button,input,textarea,select{font-family:'Inter',Arial,Helvetica,sans-serif
 .category-menu button:disabled{color:#655a50;background:#eee9e2;cursor:not-allowed}
 .category-menu button small{display:block;font-size:.7rem;line-height:1.25;font-weight:500}
 
-.pasta-launch{margin:1rem 0;padding:1rem;border-left:4px solid #ab492c;border-radius:6px;background:#fff4e7}
-.pasta-launch p{margin:.4rem 0 0}
+.pasta-section{container-type:inline-size}
+.pasta-intro h2{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin:0}
+.pasta-intro h2 small{padding:.27rem .52rem;border-radius:6px;background:#f3ecdf;color:#604b37;font-size:.82rem;letter-spacing:0}
+.pasta-intro p{margin:.5rem 0 1.1rem}
+.pasta-feature{display:grid;grid-template-columns:1fr 1fr;background:#303d2c;color:#fff9ec;border-radius:14px;overflow:hidden}
+.pasta-feature>img{display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+.pasta-feature-copy{padding:clamp(16px,4cqi,32px);align-self:center}
+.pasta-feature-copy>span{color:#f2d399;font-weight:700;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase}
+.pasta-feature h3{font-family:Georgia,serif;font-size:clamp(1.85rem,6cqi,3rem);font-weight:500;line-height:1.04;margin:.55rem 0 .95rem;color:inherit}
+.pasta-feature-price{display:grid;gap:2px}
+.pasta-feature-price small{color:#efe6d6;font-size:.8rem}
+.pasta-feature-price strong{font-size:1.4rem}
+.pasta-feature button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:.85rem;background:#fff3d9;color:#293427;border:0;border-radius:8px;padding:10px 14px;min-height:44px;font:inherit;font-weight:700}
+.pasta-feature button:focus-visible{outline:3px solid #ffca64;outline-offset:3px}
+.pasta-feature button:disabled{opacity:.7}
+.pot-group{scroll-margin-top:5rem}
+@container (max-width:410px){
+  .pasta-feature{grid-template-columns:1fr}
+  .pasta-feature>img{height:clamp(125px,47cqi,188px);object-position:50% 48%}
+  .pasta-feature-copy{display:grid;grid-template-columns:1fr auto;align-items:end;gap:7px 10px}
+  .pasta-feature-copy>span{grid-column:1/-1}
+  .pasta-feature h3{margin:0;font-size:1.75rem}
+  .pasta-feature-price{align-self:end}
+  .pasta-feature-price small{max-width:10ch;line-height:1.15}
+  .pasta-feature button{grid-column:1/-1;margin-top:4px}
+}
+@container (max-width:250px){
+  .pasta-feature-copy{display:block}
+  .pasta-feature h3,.pasta-feature-price{margin:.5rem 0}
+  .pasta-feature-price small{max-width:none}
+  .pasta-feature button{width:100%}
+}
