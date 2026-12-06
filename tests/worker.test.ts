@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LocalDB } from './local-db';
 import worker, { type Env } from '../worker/index';
 import type { OrderInput } from '../shared/domain';
-const payload: OrderInput = { cart: { pancakes: [{ filling: 'frango', dough: 'verde', sauce: 'batata', extras: [], qty: 2 }], drinks: {} }, customer: { name: 'Teste de Integração', phone: '98999999999', address: 'Rua de Teste', number: '123', neighborhood: 'Centro', reference: '', notes: '', payment: 'card', privacy: true } };
+const payload: OrderInput = { cart: { pancakes: [{ filling: 'frango', dough: 'verde', sauce: 'batata', extras: [], qty: 2 }], drinks: {} }, customer: { location:{latitude:-3.73,longitude:-43.35}, name: 'Teste de Integração', phone: '98999999999', address: 'Rua de Teste', number: '123', neighborhood: 'Centro', reference: '', notes: '', payment: 'card', privacy: true } };
 function setup() {
   const db = new LocalDB();
   const env = { DB: db as unknown as D1Database, ASSETS: { fetch: async () => new Response('ok') } as unknown as Fetcher,
@@ -226,5 +226,15 @@ test('horários de preparo são persistidos pelo servidor e congelados na saída
   const another=await (await call('/api/orders','POST',payload,{'Idempotency-Key':crypto.randomUUID()})).json() as {id:number};
   for(const [previousStatus,status] of [['pending','accepted'],['accepted','preparing'],['preparing','cancelled']])assert.equal((await call(`/api/admin/orders/${another.id}`,'PATCH',{previousStatus,status},headers)).status,200);
   const cancelled=db.sqlite.prepare('SELECT preparation_finished_at FROM orders WHERE id=?').get(another.id);assert.equal(cancelled!.preparation_finished_at,'2026-11-25T20:00:00.000Z');
+  db.sqlite.close();
+});
+
+test('novo pedido exige ponto de entrega antes de ser registrado',async()=>{
+  const {call,db}=setup();
+  const input=structuredClone(payload);delete input.customer.location;
+  const res=await call('/api/orders','POST',input,{'Idempotency-Key':crypto.randomUUID()});
+  assert.equal(res.status,400);
+  assert.match(await res.text(),/ponto de entrega/);
+  assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM orders').get()?.n,0);
   db.sqlite.close();
 });
