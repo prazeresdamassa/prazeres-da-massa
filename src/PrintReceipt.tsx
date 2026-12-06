@@ -25,7 +25,7 @@ export function PrintReceipt({ order }: { order: PrintableOrder }) {
   return <article className="print-receipt" aria-label={`Cupom do pedido ${order.id}`}>
     <header><h1>{SHOP.name}</h1><p>Massas artesanais · {SHOP.city}</p><p>WhatsApp: (98) 98199-7360</p>
       <h2>Pedido #{String(order.id).padStart(5, '0')}</h2><p>{new Date(order.createdAt).toLocaleString('pt-BR', { timeZone: SHOP.timezone })}</p><p><strong>{statusLabels[order.status]}</strong></p></header>
-    <section><h3>Cliente e entrega</h3><p><strong>{order.customer.name}</strong></p><p>WhatsApp: {order.customer.phone}</p>
+    <section><h3>Cliente e entrega</h3><p className="receipt-customer-name"><strong>{order.customer.name}</strong></p><p>WhatsApp: {order.customer.phone}</p>
       <p>{formatAddress(order.customer)}</p><p>{order.customer.neighborhood} · {SHOP.city}</p>{order.customer.reference && <p>Referência: {order.customer.reference}</p>}</section>
     <section><h3>Itens do pedido</h3>{order.cart.pancakes.map((p, i) => <div className="receipt-item" key={i}><strong>{p.qty} × {describe(p).name}</strong><p>{describe(p).details}</p></div>)}
       {order.cart.pots?.map((pot,i) => <PotReceipt key={i} pot={pot}/>)}
