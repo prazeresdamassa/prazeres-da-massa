@@ -1,4 +1,4 @@
-import { ingredients, pastaSauces, pastaShapes, potName, proteins, type Pot } from '../shared/pasta';
+import { ingredients, pastaSauces, pastaShapes, potLabel, proteins, type Pot } from '../shared/pasta';
 import { SHOP, formatAddress, describe, drinks, money, statusLabels, type Cart, type Customer, type OrderStatus } from '../shared/domain';
 export type PrintableOrder = { id: number; createdAt: string; status: OrderStatus; customer: Customer; cart: Cart; totalCents: number };
 const finishingIngredients = ['mussarela', 'oregano', 'alho'];
@@ -14,7 +14,7 @@ function PotReceipt({ pot }: { pot: Pot }) {
     ...finishingIngredients.filter(id => selected.includes(id)),
   ];
   return <div className="receipt-item">
-    <strong>{pot.qty} × {potName}</strong>
+    <strong>{pot.qty} × {potLabel(pot)}</strong>
     <p><b>Proteína:</b> {proteinIds.map(id => name(proteins,id)).join(', ') || 'Nenhuma'}</p>
     <p><b>Massa:</b> {name(pastaShapes,pot.shape)} · Molho {name(pastaSauces,pot.sauce)}</p>
     <p><b>Ingredientes:</b> {ordered.map(id => name(ingredients,id)).join(', ') || 'Nenhum'}</p>

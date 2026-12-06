@@ -1,4 +1,4 @@
-import { pastaShapes, pastaSauces, proteins, ingredientLimit, ingredients, potDetails, potName, potPrice, type Pot } from './pasta';
+import { pastaShapes, pastaSauces, proteins, ingredientLimit, ingredients, potDetails, potLabel, potPrice, type Pot } from './pasta';
 export const SHOP = {
   name: 'Prazeres da Massa', whatsapp: '5598981997360',
   pix: '98982878794', pixOwner: 'Romilly Sousa Prazeres',
@@ -134,7 +134,7 @@ export function describe(p: Pancake) {
 }
 export function mainItems(cart:Cart) {
   return [...cart.pancakes.map(p=>({...describe(p),qty:p.qty})),
-    ...(cart.pots ?? []).map(p=>({name:potName,details:potDetails(p),qty:p.qty}))];
+    ...(cart.pots ?? []).map(p=>({name:potLabel(p),details:potDetails(p),qty:p.qty}))];
 }
 export function formatAddress(customer: Pick<Customer, 'address' | 'number'>) {
   return customer.number ? `${customer.address}, ${customer.number}` : customer.address;
