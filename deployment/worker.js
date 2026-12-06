@@ -20,7 +20,7 @@ function potPrice(p) {
   return proteins.find((option2) => option2.id === p.protein)?.cents ?? 2399;
 }
 __name(potPrice, "potPrice");
-var pastaShapes = [{ id: "espaguete", name: "Espaguete" }, { id: "parafuso", name: "Parafuso" }, { id: "penne", name: "Penne" }, { id: "fettuccine", name: "Fettuccine" }, { id: specialShape, name: "Penne Integral zero gl\xFAten (massa de arroz)" }];
+var pastaShapes = [{ id: "espaguete", name: "Espaguete" }, { id: "parafuso", name: "Parafuso" }, { id: "penne", name: "Penne" }, { id: "fettuccine", name: "Fettuccine" }, { id: specialShape, name: "Penne Integral de Arroz (Zero Gl\xFAten)" }];
 var pastaSauces = [{ id: "vermelho", name: "Vermelho (Tomate Pomodoro)" }, { id: "branco", name: "Branco (Besciamella)" }];
 var ingredients = [
   { id: "azeitona", name: "Azeitona" },
