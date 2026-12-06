@@ -25,6 +25,7 @@ html,body,#root{margin:0!important;padding:0!important;background:#fff!important
 .print-receipt header{text-align:center;border-bottom:.3mm dashed #000;padding-bottom:2mm}
 .print-receipt h1{font-size:14pt;line-height:1.2;margin:0 0 1mm;letter-spacing:0}.print-receipt h2{display:block;font-size:13pt;margin:2mm 0 1mm}.print-receipt h3{font-size:10pt;text-transform:uppercase;margin:0 0 1mm;break-after:avoid}
 .print-receipt p{font-size:10pt;margin:0 0 1mm;line-height:1.3}.print-receipt section{padding:2mm 0;border-bottom:.25mm dashed #000}
+.print-receipt .receipt-customer-name{font-size:16pt;line-height:1.15;break-inside:avoid}
 .receipt-item{padding:1mm 0;break-inside:avoid;page-break-inside:avoid}.receipt-item>strong{font-size:10pt}.receipt-item p{font-size:9pt}.receipt-payment{break-inside:avoid}
 .print-receipt .receipt-total{display:flex;gap:2mm;justify-content:space-between;align-items:center;font-size:12pt;margin:2mm 0}.print-receipt footer{text-align:center;font-size:9pt;margin-top:2mm}
 }
