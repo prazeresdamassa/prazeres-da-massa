@@ -4,13 +4,13 @@
     "size": 4699,
     "mime": "text/css"
   },
-  "/assets/ManagementPanel-NfKiSeNV.js": {
-    "hash": "8eda5ac8c62e235614352dc205eb8b1f",
+  "/assets/ManagementPanel-BqRv8grO.js": {
+    "hash": "e231ff6809807c73c78701a85966ed03",
     "size": 15137,
     "mime": "text/javascript"
   },
-  "/assets/StockPanel-BshEoC-_.js": {
-    "hash": "4423d5346f8823ecd5e3edb4d9fed2c8",
+  "/assets/StockPanel-C7a0FWmy.js": {
+    "hash": "3b4e5bc87d726707c7354bfefa9cc52d",
     "size": 4677,
     "mime": "text/javascript"
   },
@@ -19,23 +19,23 @@
     "size": 929389,
     "mime": "text/javascript"
   },
-  "/assets/index-DKMRX5ct.js": {
-    "hash": "91560934234859addac83f97aa238599",
-    "size": 302051,
-    "mime": "text/javascript"
-  },
-  "/assets/index-LP5uMIcx.css": {
-    "hash": "4aab9833702ed2ce769450f940f77c75",
-    "size": 66491,
+  "/assets/index-C85tlclO.css": {
+    "hash": "d04c237bebc187dcbdbb1c15da2f513d",
+    "size": 68384,
     "mime": "text/css"
+  },
+  "/assets/index-CvOP3-xb.js": {
+    "hash": "b4d7ddf1a56cb79cc29ed1382ec69ecd",
+    "size": 302764,
+    "mime": "text/javascript"
   },
   "/assets/leaflet-src-DJ4Q_oD4.js": {
     "hash": "f32d5fc086e7f10923f8103774a916d2",
     "size": 148613,
     "mime": "text/javascript"
   },
-  "/assets/management-excel-BkD4SJfW.js": {
-    "hash": "cbec99b462378f777a93cb5f88867567",
+  "/assets/management-excel-Cg0ATIc-.js": {
+    "hash": "ee8baebb523efbf731dfc00f74e31cf6",
     "size": 3420,
     "mime": "text/javascript"
   },
@@ -125,7 +125,7 @@
     "mime": "text/css"
   },
   "/index.html": {
-    "hash": "a99e5162f69ff22bbc7b82f1aee4c246",
+    "hash": "2dfc58066574d2ff431a8824152c2a3e",
     "size": 832,
     "mime": "text/html"
   },
@@ -217,6 +217,11 @@
   "/massas/pimenta.webp": {
     "hash": "d459d91ec0a6553d015f1b5496949061",
     "size": 10894,
+    "mime": "image/webp"
+  },
+  "/massas/pote-especial.webp": {
+    "hash": "f6cd411d539097979cbc364816fb6322",
+    "size": 124492,
     "mime": "image/webp"
   },
   "/massas/salsicha.webp": {
