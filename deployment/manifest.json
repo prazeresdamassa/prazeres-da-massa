@@ -1,16 +1,16 @@
 {
+  "/assets/ManagementPanel-BPPZVawX.js": {
+    "hash": "aaded906e46705a771dc5f2b3cf1b543",
+    "size": 15137,
+    "mime": "text/javascript"
+  },
   "/assets/ManagementPanel-B_3yzu_u.css": {
     "hash": "72f44e22230fe623883d7c0c97e81900",
     "size": 4699,
     "mime": "text/css"
   },
-  "/assets/ManagementPanel-Crg9HMMv.js": {
-    "hash": "2defd1adbfbee13f4dded9e4f06c3163",
-    "size": 15137,
-    "mime": "text/javascript"
-  },
-  "/assets/StockPanel-wqt4X51h.js": {
-    "hash": "da6d0c08366d18a34130b77a90241156",
+  "/assets/StockPanel-Ck8NrmiP.js": {
+    "hash": "d110975ab157868493e3a02c45e8b8a2",
     "size": 4677,
     "mime": "text/javascript"
   },
@@ -19,9 +19,9 @@
     "size": 929389,
     "mime": "text/javascript"
   },
-  "/assets/index-BMxljBa4.js": {
-    "hash": "078b70e243723971b68e43b8731631d8",
-    "size": 302079,
+  "/assets/index-DZy0LNBa.js": {
+    "hash": "372d975a66534519f184a9b28ac9af5c",
+    "size": 302126,
     "mime": "text/javascript"
   },
   "/assets/index-pkUg1LVU.css": {
@@ -34,8 +34,8 @@
     "size": 148613,
     "mime": "text/javascript"
   },
-  "/assets/management-excel-BHZ4VQlo.js": {
-    "hash": "43c32175c439c05523a744e418110a46",
+  "/assets/management-excel-4cLgxb7x.js": {
+    "hash": "00457f032e76a159351ffa9eebbc991e",
     "size": 3420,
     "mime": "text/javascript"
   },
@@ -125,7 +125,7 @@
     "mime": "text/css"
   },
   "/index.html": {
-    "hash": "22ec39e927f073107e2082afc896b15c",
+    "hash": "1f22b02a015be80cd85f853d933f3445",
     "size": 832,
     "mime": "text/html"
   },
