@@ -3,7 +3,7 @@ import type * as Leaflet from 'leaflet';
 import type { DeliveryLocation } from '../shared/domain';
 import 'leaflet/dist/leaflet.css';
 
-export function DeliveryMap({ value, onChange, onSelectionChange }: { value?: DeliveryLocation; onChange: (point?: DeliveryLocation) => void; onSelectionChange: (selected: boolean) => void }) {
+export function DeliveryMap({ attempted, value, onChange, onSelectionChange }: { attempted:boolean; value?: DeliveryLocation; onChange: (point?: DeliveryLocation) => void; onSelectionChange: (selected: boolean) => void }) {
   const [selected, setSelected] = useState(!!value);
   const selectedRef = useRef(!!value);
   const [draft, setDraft] = useState<DeliveryLocation | undefined>(value);
@@ -41,10 +41,10 @@ export function DeliveryMap({ value, onChange, onSelectionChange }: { value?: De
       instance.on('click', e => pick.current({ latitude: e.latlng.lat, longitude: e.latlng.lng }));
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
-      }).on('tileerror', () => { if (!disposed) setError('O mapa não carregou completamente. Você pode continuar usando o endereço escrito.'); }).addTo(instance);
+      }).on('tileerror', () => { if (!disposed) setError('O mapa não carregou completamente. Confira a conexão para visualizar o mapa.'); }).addTo(instance);
       if (value) pick.current(value);
       setReady(true);
-    }).catch(() => { if (!disposed) setError('Não foi possível abrir o mapa. Continue com o endereço escrito.'); });
+    }).catch(() => { if (!disposed) setError('Não foi possível abrir o mapa. Confira a conexão e reabra os dados de entrega.'); });
     return () => { disposed = true; gpsAttempt.current++; map.current?.remove(); map.current = null; pick.current = () => {}; };
   }, []);
 
@@ -54,7 +54,7 @@ export function DeliveryMap({ value, onChange, onSelectionChange }: { value?: De
     setError(''); setWaiting(false);
     if (!checked) { change.current(undefined); return; }
     if (draftRef.current) { change.current(draftRef.current); return; }
-    if (!navigator.geolocation) { setError('GPS indisponível. Marque o local de entrega no mapa ou desmarque a caixa para continuar sem localização.'); return; }
+    if (!navigator.geolocation) { setError('GPS indisponível. Marque o local de entrega no mapa.'); return; }
     setWaiting(true);
     const attempt = gpsAttempt.current;
     navigator.geolocation.getCurrentPosition(position => {
@@ -63,18 +63,19 @@ export function DeliveryMap({ value, onChange, onSelectionChange }: { value?: De
       pick.current(point, true); map.current.setView([point.latitude, point.longitude], 17); setWaiting(false);
     }, () => {
       if (!map.current || !selectedRef.current || gpsAttempt.current !== attempt) return;
-      setWaiting(false); setError('Não foi possível obter o GPS. Marque o local no mapa ou desmarque a caixa para concluir sem localização.');
+      setWaiting(false); setError('Não foi possível obter o GPS. Marque o local no mapa.');
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
-  return <section className="delivery-location" aria-label="Localização de entrega opcional">
-    <h3>Marque seu local de entrega</h3>
-    <p>Clique no mapa ou arraste o marcador até o local correto. Marque <strong>Usar minha localização</strong> para incluir o ponto no pedido; desmarque para não enviá-lo. Rua e número continuam obrigatórios.</p>
-    <label className="location-checkbox"><input type="checkbox" checked={selected} disabled={!ready && !selected} onChange={e => toggle(e.target.checked)}/><span>Usar minha localização</span></label>
-    <p className="hint">Ao marcar a caixa “Usar minha localização”, dê permissão para usar o GPS do celular. Ajuste o marcador se necessário.</p>
+  return <section id="delivery-location" tabIndex={-1} className="delivery-location" aria-label="Localização de entrega obrigatória">
+    <h3>Localização de entrega (obrigatória)</h3>
+    <p>Marque a caixa e confirme o local onde deseja receber o pedido.</p>
+    <label className="location-checkbox"><input type="checkbox" aria-required="true" checked={selected} disabled={!ready && !selected} onChange={e => toggle(e.target.checked)}/><span>Usar minha localização</span></label>
+    {attempted && (!selected || !value) && <p className="error" role="alert">{selected ? 'Para concluir o pedido, marque o ponto de entrega no mapa ou aguarde o GPS.' : 'Para concluir o pedido, marque “Usar minha localização” e indique o ponto de entrega.'}</p>}
+    <p className="hint">Permita o acesso ao GPS ou toque no mapa para marcar o endereço manualmente. Arraste o marcador para ajustar.</p>
     <div ref={container} className="delivery-map" tabIndex={0} aria-label="Mapa: use as setas para mover e Enter para marcar o local" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); const center = map.current?.getCenter(); if (center) pick.current({ latitude: center.lat, longitude: center.lng }); } }}/>
     {waiting && <p className="hint" role="status">Buscando sua localização… Você também pode marcar o ponto manualmente.</p>}
     {draft && <p className="hint">Ponto marcado: {draft.latitude.toFixed(6)}, {draft.longitude.toFixed(6)}</p>}
-    <p className={`map-confirmed ${selected && value ? 'is-included' : ''}`} role="status">{selected ? value ? 'Este ponto será incluído ao concluir o pedido.' : 'Marque um ponto ou aguarde o GPS. A caixa também pode ser desmarcada.' : 'A localização não será enviada. O pedido seguirá com o endereço escrito.'}</p>
+    <p className={`map-confirmed ${selected && value ? 'is-included' : ''}`} role="status">{selected ? value ? 'Este ponto será incluído ao concluir o pedido.' : 'Marque um ponto ou aguarde o GPS. ' : 'Selecione a caixa para incluir seu ponto de entrega.'}</p>
     {error && <p className="warning" role="status">{error}</p>}
   </section>;
 }

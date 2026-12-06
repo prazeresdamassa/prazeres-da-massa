@@ -74,6 +74,7 @@ async function api(req: Request, env: Env) {
     const order = validateOrder(input, !!existing);
     const hash = await digest(JSON.stringify(order));
     if (existing) return existing.request_hash === hash ? json(receipt(existing)) : fail('Esta tentativa pertence a outro pedido. Atualize os dados para continuar.', 409);
+    if (!order.customer.location) return fail('Informe o ponto de entrega no mapa para concluir o pedido.', 400);
     const setting = await env.DB.prepare('SELECT accepting_orders FROM shop_settings WHERE id = 1').first<{ accepting_orders: number }>();
     if (setting?.accepting_orders !== 1) return fail('A loja pausou novos pedidos. Seu carrinho continua salvo.', 409);
     const unavailableMessage = await stockError(env.DB, order.cart);
