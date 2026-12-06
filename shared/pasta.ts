@@ -14,7 +14,7 @@ export function potPrice(p:Pick<Pot,'shape'|'protein'>) {
   if (p.shape === specialShape) return specialPrice;
   return proteins.find(option=>option.id===p.protein)?.cents ?? 2399;
 }
-export const pastaShapes = [{id:'espaguete',name:'Espaguete'},{id:'parafuso',name:'Parafuso'},{id:'penne',name:'Penne'},{id:'fettuccine',name:'Fettuccine'},{id:specialShape,name:'Penne Integral zero glúten (massa de arroz)'}];
+export const pastaShapes = [{id:'espaguete',name:'Espaguete'},{id:'parafuso',name:'Parafuso'},{id:'penne',name:'Penne'},{id:'fettuccine',name:'Fettuccine'},{id:specialShape,name:'Penne Integral de Arroz (Zero Glúten)'}];
 export const pastaSauces = [{id:'vermelho',name:'Vermelho (Tomate Pomodoro)'},{id:'branco',name:'Branco (Besciamella)'}];
 export const ingredients = [
   {id:'azeitona',name:'Azeitona'}, {id:'cenoura',name:'Cenoura'}, {id:'salsicha',name:'Salsicha'},
