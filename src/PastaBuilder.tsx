@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { money } from '../shared/domain';
 import { potPrice, specialName, specialPrice, specialShape, pastaShapes, pastaSauces, ingredients, proteins, ingredientLimit, type Pot } from '../shared/pasta';
 
@@ -8,6 +9,14 @@ export function PastaBuilder({unavailable,onAdd}:{unavailable:string[];onAdd:(po
   const [protein,setProtein]=useState('');
   const [selected,setSelected]=useState<string[]>([]);
   const soldOut=unavailable.includes('pot:500ml');
+  const sauceGroup=useRef<HTMLFieldSetElement>(null);
+  const specialUnavailable=soldOut || unavailable.includes('shape:'+specialShape);
+  function chooseSpecial() {
+    setShape(specialShape);
+    const group=sauceGroup.current;
+    group?.focus({preventScroll:true});
+    group?.scrollIntoView({block:'start'});
+  }
   const groups=[
     {key:'shape',title:'Escolha sua massa',options:pastaShapes},
     {key:'pasta-sauce',title:'Escolha o molho',options:pastaSauces},
@@ -16,11 +25,20 @@ export function PastaBuilder({unavailable,onAdd}:{unavailable:string[];onAdd:(po
   ];
   const activeIngredients=selected.filter(id=>!unavailable.includes('ingredient:'+id));
   const ready=protein && !unavailable.includes('ingredient:'+protein) && shape && sauce && !unavailable.includes('shape:'+shape) && !unavailable.includes('pasta-sauce:'+sauce);
-  return <><span className="overline">MASSAS ARTESANAIS</span>
-    <h2>Macarrão no pote</h2><strong>Pote de 500 ml</strong>
-    <p>Escolha a massa, o molho e uma proteína. Complete seu pote com até seis ingredientes.</p>
-    <aside className="pasta-launch"><strong>{specialName}</strong><p>Experimente o penne integral de arroz com seu molho e seus ingredientes favoritos. Lançamento por <b>{money(specialPrice)}</b>.</p></aside>
-    {groups.map(({key,title,options})=><fieldset className="pot-group" key={key} disabled={soldOut}>
+  return <><header className="pasta-intro">
+      <h2>Macarrão no pote <small>500 ml</small></h2>
+      <p>Escolha a massa, o molho, uma proteína e até seis ingredientes.</p>
+    </header>
+    <aside className="pasta-feature" aria-label={specialName}>
+      <img alt="Sugestão de montagem do penne ao molho de tomate" width="640" height="640" src="/massas/pote-especial.webp" loading="lazy"/>
+      <div className="pasta-feature-copy">
+        <span>Linha Especial</span>
+        <h3>Penne integral<br/>de arroz</h3>
+        <div className="pasta-feature-price"><small>Preço de lançamento</small><strong>{money(specialPrice)}</strong></div>
+        <button type="button" disabled={specialUnavailable} onClick={chooseSpecial}>{specialUnavailable?'Esgotado':'Escolher este penne'}{!specialUnavailable && <ArrowRight size={16} aria-hidden="true"/>}</button>
+      </div>
+    </aside>
+    {groups.map(({key,title,options})=><fieldset className="pot-group" key={key} disabled={soldOut} ref={key==='pasta-sauce'?sauceGroup:undefined} tabIndex={key==='pasta-sauce'?-1:undefined}>
       <legend>{title} {key==='ingredient' && <small aria-live="polite">({activeIngredients.length}/{ingredientLimit})</small>}</legend><div>{options.map(({id,name})=>{
         const blocked=unavailable.includes((key==='protein'?'ingredient':key)+':'+id);
         const multiple=key==='ingredient';
