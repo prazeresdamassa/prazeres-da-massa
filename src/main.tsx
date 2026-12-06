@@ -69,7 +69,8 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   </div>;
 }
 function App() {
-  const [mapLocationRequired, setMapLocationRequired] = useState(false);
+  const [locationAttempted,setLocationAttempted]=useState(false);
+  const [locationSelected, setLocationSelected] = useState(false);
   const [cart, setCart] = useState<Cart>(readCart);
   const [addedItem, setAddedItem] = useState<string | null>(null);
   const [drinkQuantities, setDrinkQuantities] = useState<Record<string, number>>({});
@@ -141,7 +142,13 @@ function App() {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); if (sending.current) return;
     if(cartUnavailable.length){setError('Há itens esgotados no carrinho. Feche esta tela e revise os itens.');return;}
-    if (mapLocationRequired && !customer.location) { setError('Marque seu ponto de entrega no mapa ou desmarque Usar minha localização para concluir sem enviá-la.'); return; }
+    if (!locationSelected || !customer.location) {
+      setLocationAttempted(true);
+      const section=document.getElementById('delivery-location');
+      section?.focus({preventScroll:true});
+      section?.scrollIntoView({block:'center'});
+      return;
+    }
     setError(''); sending.current = true; setBusy(true);
     try {
       const body = { cart, customer }; const raw = JSON.stringify(body);
@@ -151,7 +158,7 @@ function App() {
       if (attempt.current?.signature !== hash) attempt.current = { signature: hash, key: crypto.randomUUID() };
       try { localStorage.setItem(ATTEMPT_KEY, JSON.stringify(attempt.current)); } catch { /* ref ainda protege esta aba */ }
       const result = await request<Receipt>('/api/orders', { method: 'POST', headers: { 'Idempotency-Key': attempt.current!.key }, body: raw });
-      setReceipt(result); setCheckout(false); setCart(emptyCart()); setMapLocationRequired(false);
+      setReceipt(result); setCheckout(false); setCart(emptyCart()); setLocationSelected(false);
       setCustomer({ name: '', phone: '', address: '', number: '', neighborhood: '', reference: '', notes: '', payment: 'pix' });
       attempt.current = null; try { localStorage.removeItem(ATTEMPT_KEY); } catch { /* opcional */ }
     } catch (err) { setError(err instanceof Error ? err.message : 'Não foi possível registrar o pedido. Tente novamente.'); if((err as {status?:number}).status===409){try{setStatus(await request('/api/status'));}catch{/* mensagem original permanece */}} }
@@ -200,7 +207,7 @@ function App() {
           <div className="cart-promo"><span>🥞</span><div><strong>Melhor em dupla</strong><p>2 panquecas por <b>R$ 21,99</b></p></div><span className="promo-tag">PROMO</span></div>
           {needsProtein && <p className="stock-cart-warning">O cardápio mudou. Remova os potes antigos e monte novamente com uma proteína e até seis ingredientes.</p>}{cartUnavailable.length>0&&<p className="stock-cart-warning" role="alert">Itens esgotados no carrinho: <strong>{cartUnavailable.map(p=>p.name).join(', ')}</strong>. Remova os itens afetados e escolha outras opções.</p>}
           <div className="cart-totals"><div><span>Panquecas</span><span>{money(total.pancakeCents)}</span></div>{total.potCount>0 && <div><span>Macarrão no pote</span><span>{money(total.potCents)}</span></div>}{total.drinkCents > 0 && <div><span>Bebidas</span><span>{money(total.drinkCents)}</span></div>}<div><span>Entrega*</span><span className="green">Grátis</span></div>{total.savings > 0 && <div className="savings"><CheckCircle2 size={14}/><span>Você economizou {money(total.savings)}</span></div>}<div className="grand-total"><strong>Total</strong><strong aria-live="polite">{money(total.totalCents)}</strong></div></div>
-          <button className="primary checkout-button" disabled={needsProtein || !(total.count + total.potCount) || !status?.open || cartUnavailable.length>0} onClick={() => { setError(''); setCheckout(true); }}> {status?.open ? cartUnavailable.length?'Revise os itens esgotados':'Finalizar Pedido' : statusError ? 'Atendimento indisponível' : !status ? 'Consultando atendimento…' : 'Pedidos pausados'} <ArrowRight size={18}/></button>
+          <button className="primary checkout-button" disabled={needsProtein || !(total.count + total.potCount) || !status?.open || cartUnavailable.length>0} onClick={() => { setError(''); setLocationAttempted(false); setCheckout(true); }}> {status?.open ? cartUnavailable.length?'Revise os itens esgotados':'Finalizar Pedido' : statusError ? 'Atendimento indisponível' : !status ? 'Consultando atendimento…' : 'Pedidos pausados'} <ArrowRight size={18}/></button>
           <p className="cart-disclaimer"><LockKeyhole size={12}/> Seus dados são enviados com segurança.</p><p className="coverage">*Entrega grátis em Chapadinha–MA, conforme área de atendimento. A loja confirma a disponibilidade.</p>
         </aside>
       </div>
@@ -216,7 +223,7 @@ function App() {
       <div className="form-grid"><label>Seu nome<input required autoComplete="name" maxLength={80} minLength={2} value={customer.name} onChange={e => setCustomer(c => ({ ...c, name: e.target.value }))}/></label><label>WhatsApp com DDD<input required type="tel" autoComplete="tel-national" maxLength={22} placeholder="(98) 99999-9999" value={customer.phone} onChange={e => setCustomer(c => ({ ...c, phone: e.target.value }))}/></label></div>
       <div className="form-grid"><label>Rua / Avenida<input required minLength={2} maxLength={200} autoComplete="address-line1" placeholder="Nome da rua ou avenida" value={customer.address} onChange={e => setCustomer(c => ({ ...c, address: e.target.value }))}/></label><label>Número<input required maxLength={20} placeholder="Ex.: 123 ou S/N" value={customer.number ?? ''} onChange={e => setCustomer(c => ({ ...c, number: e.target.value }))}/></label></div>
       <div className="form-grid"><label>Bairro<input required minLength={2} maxLength={80} autoComplete="address-level3" value={customer.neighborhood} onChange={e => setCustomer(c => ({ ...c, neighborhood: e.target.value }))}/></label><label>Referência <span className="optional">(opcional)</span><input maxLength={200} value={customer.reference} onChange={e => setCustomer(c => ({ ...c, reference: e.target.value }))}/></label></div>
-      {<DeliveryMap onSelectionChange={setMapLocationRequired} value={customer.location} onChange={point => setCustomer(c => { const next = { ...c }; if (point) next.location = point; else delete next.location; return next; })}/>}
+      {<DeliveryMap attempted={locationAttempted} onSelectionChange={setLocationSelected} value={customer.location} onChange={point => setCustomer(c => { const next = { ...c }; if (point) next.location = point; else delete next.location; return next; })}/>}
       <fieldset className="payment"><legend>Escolha a forma de pagamento</legend><div className="payment-options"><label className={`payment-option${customer.payment === 'pix' ? ' is-selected' : ''}`}><input type="radio" name="payment" aria-label="Pix" checked={customer.payment === 'pix'} onChange={() => setCustomer(c => ({ ...c, payment: 'pix' }))}/><span className="payment-icon" aria-hidden="true"><QrCode size={21}/></span><span className="payment-copy"><strong>Pix</strong><small>Transferência pelo aplicativo do banco</small></span></label><label className={`payment-option${customer.payment === 'card' ? ' is-selected' : ''}`}><input type="radio" name="payment" aria-label="Cartão por aproximação" checked={customer.payment === 'card'} onChange={() => setCustomer(c => ({ ...c, payment: 'card' }))}/><span className="payment-icon" aria-hidden="true"><CreditCard size={21}/></span><span className="payment-copy"><strong>Cartão</strong><small>Crédito ou débito por aproximação</small></span></label></div></fieldset>
       <label>Alguma observação? <span className="optional">(opcional)</span><textarea maxLength={500} rows={2} placeholder="Preferências de preparo ou instruções para entrega" value={customer.notes} onChange={e => setCustomer(c => ({ ...c, notes: e.target.value }))}/></label>
       <details className="privacy-details"><summary>Aviso de privacidade</summary><Privacy/></details>
@@ -228,7 +235,7 @@ function App() {
   </>;
 }
 function Privacy() {
-  return <div className="privacy-copy"><p>A Prazeres da Massa utiliza nome, telefone, endereço, localização opcional e observações para atender o pedido e realizar a entrega. O acesso aos registros é restrito à equipe da loja. As informações necessárias à entrega podem ser compartilhadas com o entregador pelo WhatsApp.</p><p>Os pedidos e seus dados pessoais são eliminados após 90 dias. Resumos estatísticos sem nome, telefone, endereço, localização ou identificação individual permanecem para a gestão da loja. Ao abrir a conversa, os detalhes do pedido são compartilhados com o WhatsApp, sujeito às regras desse serviço. Mensagens e eventuais comprovantes fora deste site têm retenção própria.</p><p>Você pode incluir um ponto de entrega opcional pelo mapa. Ele será guardado junto ao pedido e compartilhado com a loja e, ao enviar a mensagem, com o WhatsApp. O mapa acessa servidores do OpenStreetMap, que recebem dados técnicos da conexão e da área visualizada. A permissão do GPS é opcional; você pode usar somente o endereço escrito.</p><p>O navegador guarda somente o carrinho e um identificador técnico de tentativa. Não usamos cookies de publicidade. A área da loja utiliza um cookie de sessão.</p><p>Para solicitar acesso, correção ou exclusão dos seus dados, entre em contato pelo <a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp da loja</a>.</p></div>;
+  return <div className="privacy-copy"><p>A Prazeres da Massa utiliza nome, telefone, endereço, ponto de entrega e observações para atender o pedido e realizar a entrega. O acesso aos registros é restrito à equipe da loja. As informações necessárias à entrega podem ser compartilhadas com o entregador pelo WhatsApp.</p><p>Os pedidos e seus dados pessoais são eliminados após 90 dias. Resumos estatísticos sem nome, telefone, endereço, localização ou identificação individual permanecem para a gestão da loja. Ao abrir a conversa, os detalhes do pedido são compartilhados com o WhatsApp, sujeito às regras desse serviço. Mensagens e eventuais comprovantes fora deste site têm retenção própria.</p><p>Você pode incluir um ponto de entrega opcional pelo mapa. Ele será guardado junto ao pedido e compartilhado com a loja e, ao enviar a mensagem, com o WhatsApp. O mapa acessa servidores do OpenStreetMap, que recebem dados técnicos da conexão e da área visualizada. A permissão do GPS é opcional; você pode usar somente o endereço escrito.</p><p>O navegador guarda somente o carrinho e um identificador técnico de tentativa. Não usamos cookies de publicidade. A área da loja utiliza um cookie de sessão.</p><p>Para solicitar acesso, correção ou exclusão dos seus dados, entre em contato pelo <a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp da loja</a>.</p></div>;
 }
 
 type AdminOrder = { id: number; createdAt: string; status: OrderStatus; customer: Customer; cart: Cart; totalCents: number; preparationStartedAt?: string | null; preparationFinishedAt?: string | null };
