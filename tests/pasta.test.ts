@@ -42,7 +42,7 @@ test('Fettuccine comum e penne integral especial têm preços e estoques indepen
     const cart=validateCart({pots:[pot,{...pot,shape:'penne-arroz-integral',qty:2}],drinks:{},pancakes:[]});
     assert.equal(totals(cart).totalCents,2399+2*2699);
     assert.match(mainItems(cart)[1].name,/Linha Especial/);
-    assert.match(mainItems(cart)[1].details,/massa de arroz/);
+    assert.match(mainItems(cart)[1].details,/Penne Integral de Arroz \(Zero Glúten\)/);
     assert.equal(stockIssues(cart,['shape:penne-arroz-integral']).length,1);
   }
 });
