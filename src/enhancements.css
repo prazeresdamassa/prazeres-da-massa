@@ -137,3 +137,4 @@ body,button,input,textarea,select{font-family:'Inter',Arial,Helvetica,sans-serif
 
 .pasta-launch{margin:1rem 0;padding:1rem;border-left:4px solid #ab492c;border-radius:6px;background:#fff4e7}
 .pasta-launch p{margin:.4rem 0 0}
+.both-sauces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

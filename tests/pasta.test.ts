@@ -47,3 +47,11 @@ test('Fettuccine comum e penne integral especial têm preços e estoques indepen
     assert.equal(stockIssues(cart,['shape:penne-arroz-integral']).length,1);
   }
 });
+
+test('dois molhos usam ambos os estoques pelo preço normal',()=>{
+  const pot={shape:'penne',protein:'carne',sauce:'ambos',ingredients:[],qty:1};
+  const cart=validateCart({pots:[pot],pancakes:[],drinks:{}});
+  assert.equal(totals(cart).totalCents,2399);
+  assert.match(mainItems(cart)[0].details,/Vermelho \+ Branco/);
+  for(const id of ['vermelho','branco']) assert.equal(stockIssues(cart,['pasta-sauce:'+id]).length,1);
+});
