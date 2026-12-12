@@ -15,7 +15,12 @@ export function potPrice(p:Pick<Pot,'shape'|'protein'>) {
   return proteins.find(option=>option.id===p.protein)?.cents ?? 2399;
 }
 export const pastaShapes = [{id:'espaguete',name:'Espaguete'},{id:'parafuso',name:'Parafuso'},{id:'penne',name:'Penne'},{id:'fettuccine',name:'Fettuccine'},{id:specialShape,name:'Penne Integral de Arroz (Zero Glúten)'}];
-export const pastaSauces = [{id:'vermelho',name:'Vermelho (Tomate Pomodoro)'},{id:'branco',name:'Branco (Besciamella)'}];
+export const individualSauces = [{id:'vermelho',name:'Vermelho (Tomate Pomodoro)'},{id:'branco',name:'Branco (Besciamella)'}];
+export const pastaSauces = [...individualSauces, {id:'ambos',name:'Vermelho + Branco'}];
+export function sauceKeys(id:string) {
+  const ids = id === 'ambos' ? ['vermelho','branco'] : [id];
+  return ids.map(value=>'pasta-sauce:'+value);
+}
 export const ingredients = [
   {id:'azeitona',name:'Azeitona'}, {id:'cenoura',name:'Cenoura'}, {id:'salsicha',name:'Salsicha'},
   {id:'cheiro-verde',name:'Cheiro-verde'}, {id:'milho',name:'Milho verde'},
@@ -30,5 +35,5 @@ export function potDetails(p:Pot) {
   return [name(pastaShapes,p.shape), 'Molho '+name(pastaSauces,p.sauce), ...(p.protein ? ['Proteína: '+name(proteins,p.protein)] : []), ...p.ingredients.map(id=>name([...ingredients,...proteins],id))].join(' · ');
 }
 export function potStockKeys(p:Pot) {
-  return ['pot:500ml','shape:'+p.shape,'pasta-sauce:'+p.sauce,...(p.protein ? ['ingredient:'+p.protein] : []), ...p.ingredients.map(id=>'ingredient:'+id)];
+  return ['pot:500ml','shape:'+p.shape,...sauceKeys(p.sauce),...(p.protein ? ['ingredient:'+p.protein] : []), ...p.ingredients.map(id=>'ingredient:'+id)];
 }
