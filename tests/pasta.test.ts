@@ -6,7 +6,7 @@ import { LocalDB } from './local-db';
 import { buildManagementReport } from '../worker/management';
 
 test('pote tem preço fixo, estoque por ingrediente e vendas por combinação',async()=>{
-  const pots=[{shape:'penne',sauce:'branco',protein:'carne',ingredients:['milho','alho'],qty:2}];
+  const pots=[{shape:'penne',sauce:'branco',protein:'carne',ingredients:['milho','alho','brocolis'],qty:2}];
   const cart=validateCart({pots,pancakes:[],drinks:{}});
   assert.equal(totals(cart).totalCents,4798);
   assert.match(mainItems(cart)[0].details,/Alho frito/);
@@ -20,6 +20,7 @@ test('pote tem preço fixo, estoque por ingrediente e vendas por combinação',a
   const result=await report();
   assert.equal(result.products[0].quantity,2);
   assert.match(result.products[0].label,/Macarrão no pote.*Penne/);
+  assert.match(result.products[0].label,/Brócolis/);
   assert.equal(result.metrics.revenueCents,4798);
   db.sqlite.close();
 });

@@ -22,6 +22,7 @@ export const ingredients = [
   {id:'oregano',name:'Orégano'}, {id:'mussarela',name:'Mussarela'},
   {id:'pimenta',name:'Pimenta calabresa'}, {id:'alho',name:'Alho frito'},
   {id:'calabresa',name:'Linguiça calabresa'},
+  {id:'brocolis',name:'Brócolis'},
 ];
 export type Pot = { protein?:string; shape:string; sauce:string; ingredients:string[]; qty:number };
 export function potDetails(p:Pot) {
