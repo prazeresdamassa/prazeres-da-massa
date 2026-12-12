@@ -21,7 +21,13 @@ function potPrice(p) {
 }
 __name(potPrice, "potPrice");
 var pastaShapes = [{ id: "espaguete", name: "Espaguete" }, { id: "parafuso", name: "Parafuso" }, { id: "penne", name: "Penne" }, { id: "fettuccine", name: "Fettuccine" }, { id: specialShape, name: "Penne Integral de Arroz (Zero Gl\xFAten)" }];
-var pastaSauces = [{ id: "vermelho", name: "Vermelho (Tomate Pomodoro)" }, { id: "branco", name: "Branco (Besciamella)" }];
+var individualSauces = [{ id: "vermelho", name: "Vermelho (Tomate Pomodoro)" }, { id: "branco", name: "Branco (Besciamella)" }];
+var pastaSauces = [...individualSauces, { id: "ambos", name: "Vermelho + Branco" }];
+function sauceKeys(id) {
+  const ids = id === "ambos" ? ["vermelho", "branco"] : [id];
+  return ids.map((value) => "pasta-sauce:" + value);
+}
+__name(sauceKeys, "sauceKeys");
 var ingredients = [
   { id: "azeitona", name: "Azeitona" },
   { id: "cenoura", name: "Cenoura" },
@@ -41,7 +47,7 @@ function potDetails(p) {
 }
 __name(potDetails, "potDetails");
 function potStockKeys(p) {
-  return ["pot:500ml", "shape:" + p.shape, "pasta-sauce:" + p.sauce, ...p.protein ? ["ingredient:" + p.protein] : [], ...p.ingredients.map((id) => "ingredient:" + id)];
+  return ["pot:500ml", "shape:" + p.shape, ...sauceKeys(p.sauce), ...p.protein ? ["ingredient:" + p.protein] : [], ...p.ingredients.map((id) => "ingredient:" + id)];
 }
 __name(potStockKeys, "potStockKeys");
 
@@ -250,7 +256,7 @@ var stockCatalog = [
   ...extras.map((p) => ({ key: `extra:${p.id}`, name: p.name, group: "Adicionais" })),
   { key: "pot:500ml", name: potName, group: "Macarr\xE3o no pote" },
   ...pastaShapes.map((p) => ({ key: "shape:" + p.id, name: p.name, group: "Tipos de macarr\xE3o" })),
-  ...pastaSauces.map((p) => ({ key: "pasta-sauce:" + p.id, name: p.name, group: "Molhos do macarr\xE3o" })),
+  ...individualSauces.map((p) => ({ key: "pasta-sauce:" + p.id, name: p.name, group: "Molhos do macarr\xE3o" })),
   ...proteins.map((p) => ({ key: "ingredient:" + p.id, name: p.name, group: "Prote\xEDnas do macarr\xE3o" })),
   ...ingredients.map((p) => ({ key: "ingredient:" + p.id, name: p.name, group: "Ingredientes do macarr\xE3o" })),
   ...drinks.map((p) => ({ key: `drink:${p.id}`, name: p.name, group: "Bebidas" }))
