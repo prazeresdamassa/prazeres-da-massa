@@ -32,7 +32,8 @@ var ingredients = [
   { id: "mussarela", name: "Mussarela" },
   { id: "pimenta", name: "Pimenta calabresa" },
   { id: "alho", name: "Alho frito" },
-  { id: "calabresa", name: "Lingui\xE7a calabresa" }
+  { id: "calabresa", name: "Lingui\xE7a calabresa" },
+  { id: "brocolis", name: "Br\xF3colis" }
 ];
 function potDetails(p) {
   const name = /* @__PURE__ */ __name((list, id) => list.find((item) => item.id === id)?.name ?? id, "name");

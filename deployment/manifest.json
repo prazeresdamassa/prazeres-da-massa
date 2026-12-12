@@ -1,16 +1,16 @@
 {
-  "/assets/ManagementPanel-BMAkPwlP.js": {
-    "hash": "c56c5015444354e55a5856edb21e1333",
-    "size": 15137,
-    "mime": "text/javascript"
-  },
   "/assets/ManagementPanel-B_3yzu_u.css": {
     "hash": "72f44e22230fe623883d7c0c97e81900",
     "size": 4699,
     "mime": "text/css"
   },
-  "/assets/StockPanel-KL4_k2Ku.js": {
-    "hash": "429fde5400fa8c0f14630029ae3c3452",
+  "/assets/ManagementPanel-D1gfjMII.js": {
+    "hash": "187987f1db8485e81d3b0dd1ee6b111f",
+    "size": 15137,
+    "mime": "text/javascript"
+  },
+  "/assets/StockPanel-vjaXEbcX.js": {
+    "hash": "d5230c6c08266d980ad477ebe4355328",
     "size": 4677,
     "mime": "text/javascript"
   },
@@ -19,9 +19,9 @@
     "size": 929389,
     "mime": "text/javascript"
   },
-  "/assets/index-CPJVz37R.js": {
-    "hash": "8f2a40907eed3d9ec6213606a5710a68",
-    "size": 303836,
+  "/assets/index-CNZfFcAz.js": {
+    "hash": "a6cf4a69268f40074fdc174ce41ca42f",
+    "size": 303869,
     "mime": "text/javascript"
   },
   "/assets/index-pkUg1LVU.css": {
@@ -34,8 +34,8 @@
     "size": 148613,
     "mime": "text/javascript"
   },
-  "/assets/management-excel-B8NP_mDF.js": {
-    "hash": "35fae88979d8362d34e48f9de8f36085",
+  "/assets/management-excel-B8iAd7Go.js": {
+    "hash": "4d709d5a440b39049970007eac596384",
     "size": 3420,
     "mime": "text/javascript"
   },
@@ -125,7 +125,7 @@
     "mime": "text/css"
   },
   "/index.html": {
-    "hash": "a529f7623353683c20ecfdda231e9e29",
+    "hash": "842cea0d78e15eb1ad45927c036637c3",
     "size": 832,
     "mime": "text/html"
   },
@@ -147,6 +147,11 @@
   "/massas/branco.webp": {
     "hash": "d48b2488d7856a7a77ba0d02eacac3fa",
     "size": 2506,
+    "mime": "image/webp"
+  },
+  "/massas/brocolis.webp": {
+    "hash": "b74798ef318215dedcbefe9f8771e124",
+    "size": 8098,
     "mime": "image/webp"
   },
   "/massas/calabresa.webp": {
